@@ -1,0 +1,37 @@
+---
+title: How a topic page works
+description: One HTML file per topic, a hero with the key numbers, then a column of lessons that each hold one tappable animation.
+---
+
+```js
+// site/kolesterol/index.html
+const lessons = [['l0', 'Apa itu LDL dan HDL'], ['l1', 'Menempel dan membersihkan'], ['l2', 'Baca hasil lab'], ['l3', 'Menumpuk diam-diam'], ['attack', 'Saat plak pecah'], ['l4', 'Peran makanan'], ['l5', 'Cara menurunkan']];
+```
+
+That array drives the page: the lesson list in the hero, the progress ring and the "Selesai" marks. Each id matches a `<section class="demo" id="...">` further down, which holds the lesson's animation and its controls.
+
+## The parts of a page
+
+1. A top bar with the Sehat mark linking to `/` and the topic name.
+2. A hero card with the key numbers for the topic, for example "Angka aman" on kolesterol, and the lesson list.
+3. One section per lesson. Each has a title, a stage with the animation, and the controls under it.
+4. A closing list of three points and the footer.
+
+Each topic copies the kolesterol page and keeps its shell: the tokens, the top bar, the hero card, the lesson sections and the footer. Only the lessons change.
+
+## Animations
+
+- Drawings are inline SVG. Movement is CSS keyframes for anything that loops and `element.animate()` for a one-shot after a tap.
+- Lessons pause when they scroll out of view (an `IntersectionObserver` sets `data-paused`), and `prefers-reduced-motion` stops the loops.
+- The animation is the lesson. There is no code-style text panel or log beside it. A short line under the stage says what to tap next.
+
+## Controls
+
+The buttons, sliders, segmented controls and toggles are [ui-sdk](https://github.com/vercel-labs/ui) web components, loaded from `site/vendor/ui-sdk/web.js`. The page styles them through their `data-slot` attributes, and the base look sits on the page's own classes, so a page still reads right before the components load.
+
+## Rules every page keeps
+
+- Nothing goes past the right edge of the screen at 320 pixels, including transformed layers. Place a moving knob with `left`, never a `translateX` on a wide layer.
+- `html { touch-action: manipulation; }`, so a quick double tap never zooms the page. Pinch zoom stays on.
+- Never `overflow-x: hidden` on the body to hide an overflow. Fix what's too wide.
+- Every `<script>` tag carries `data-cfasync="false"`, because Cloudflare Rocket Loader on the zone would otherwise delay it.

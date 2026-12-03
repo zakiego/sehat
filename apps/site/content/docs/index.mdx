@@ -1,0 +1,30 @@
+---
+title: Overview
+description: Sehat is an open source site of tappable health animations in Indonesian, from reading a lab result to filling a plate.
+---
+
+<Callout type="info" title="Experimental">
+Sehat is still early, and pages may change between releases. It teaches how the body works. It doesn't diagnose anyone, so a result that worries you goes to a doctor.
+</Callout>
+
+Open [sehat.zakiego.com/kolesterol](https://sehat.zakiego.com/kolesterol/) and tap an LDL particle in the first animation. It shows what LDL carries and where it goes. Tap HDL next and it carries cholesterol back to the liver. Every lesson works this way: one animation, a few taps, no text panel beside it.
+
+The site is plain HTML, CSS and JavaScript in `site/`, one file per topic, served by a Cloudflare Worker. The [quick start](/docs/quickstart) runs it locally, and [deployment](/docs/deployment) puts it on your own Cloudflare account.
+
+## Topics
+
+| Group | Topic | Lessons |
+| --- | --- | --- |
+| Angka hasil cek | [Kolesterol](https://sehat.zakiego.com/kolesterol/) | 7, from LDL and HDL to a plaque that ruptures |
+| Angka hasil cek | [Gula darah](https://sehat.zakiego.com/gula-darah/) | 5, from rice to blood sugar, insulin and HbA1c |
+| Cara kerja tubuh | [Jantung](https://sehat.zakiego.com/jantung/) | 5, from the four chambers to pressure on each beat |
+| Penyakit umum | [Hipertensi](https://sehat.zakiego.com/hipertensi/) | 5, from what 120/80 means to reading a monitor |
+| Makanan dan gizi | [Gizi](https://sehat.zakiego.com/gizi/) | 5, from Isi Piringku to reading a nutrition label |
+
+The numbers each topic uses, and where they come from, are on [numbers and sources](/docs/numbers).
+
+## What it isn't
+
+- Not medical advice. The pages say so at the bottom, and every range on them is a general adult reference.
+- Not an app with accounts. Nothing is stored and nothing is sent anywhere. Progress lives in the page until you close it.
+- Not translated yet. The lessons are in Indonesian. These docs are in English for contributors.

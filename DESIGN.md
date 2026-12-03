@@ -1,4 +1,4 @@
-# Memahami Kolesterol
+# Sehat design
 
 ## Decisions
 
@@ -6,7 +6,8 @@
 - 2026-12-02, copy: explain cholesterol in general, not one person's 340 result. Why: "I want general to understand, not just 340".
 - 2026-12-02, page shell: warm canvas with rose and amber washes, sticky top bar with a progress ring, hero with the safe-numbers card, and kelas-style lesson bands with live text panels (hasil-lab.txt, rumus.txt and others). ui-sdk is self-hosted under `vendor/ui-sdk` (0.1.0-beta.23) because the CDN copy failed to load for Zaki and left the check rows as raw buttons.
 - 2026-12-02, text panels: removed the kelas-style mono panels (darah.log, hasil-lab.txt, rumus.txt and others) after "i dont like this, please keep just animation". The total formula stays as one line under the total in lesson 2.
-- 2026-12-02, vessel style: five styles compared (Penampang cross-section, Kartun characters, Anatomi textbook cutaway, Aliran streamlines, Jalan road metaphor). Kept Anatomi ("Anatomi is good"): three wall layers, plaque under the inner lining with a fat core and cap, labels that appear as it grows.
+- 2026-12-02, vessel style: five styles compared (Penampang cross-section, Kartun characters, Anatomi textbook cutaway, Aliran flow lines, Jalan road metaphor). Kept Anatomi ("Anatomi is good"): three wall layers, plaque under the inner lining with a fat core and cap, labels that appear as it grows.
 - 2026-12-02, new lesson "Saat plak pecah" after "Menumpuk diam-diam": the cap cracks, a clot seals the vessel, flow stops, and the heart or brain region behind it turns gray with a minutes-without-blood counter. Asked for as "Can we make until stroke or heart attack?".
 - 2026-12-02, new first lesson "Apa itu LDL dan HDL" after "You havent explain what is hdl ldl": a route from liver to vessel (LDL delivers, HDL brings it back), a zoomed particle of each (LDL big and full of fat, HDL small and dense with protein, which is where the names come from), and three facts per type. The old first lesson is now "Menempel dan membersihkan".
 - 2026-12-02, scope: the site became "Sehat" at sehat.zakiego.com, a hub for wider health topics ("i dont want talk about just kolestrol but more wider topic"), animation-only lessons, four categories (Angka hasil cek, Cara kerja tubuh, Penyakit umum, Makanan dan gizi). First topics: kolesterol, gula darah, jantung, hipertensi, gizi. kolesterol.zakiego.com redirects (301) to /kolesterol/ through src/worker.js.
+- 2026-12-03, open source setup: the repo joined the shared OSS setup. The hub stays the landing page with its own header and no "Experimental" tag, and only takes the shared footer, which now closes every page. Docs, the changelog, `llms.txt`, the sitemap and social cards come from a Next.js and Fumadocs app in `apps/site`, merged next to `site/` in `dist/`. The pages dropped `noindex`. Changelog categories: Topics, Site.

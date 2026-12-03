@@ -1,4 +1,20 @@
-.wrangler/
+# deps
 node_modules/
-.DS_Store
+
+# build output: site/ plus the docs export, put together by scripts/merge-site.mjs
+dist/
+
+# cloudflare / wrangler local state
+.wrangler/
+
+# the docs site (apps/site)
+.next/
+.source/
+apps/site/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# misc
 .impeccable/
+.DS_Store
+*.log

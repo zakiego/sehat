@@ -1,0 +1,62 @@
+---
+title: Add a topic
+description: Copy a topic page, write its lessons, then list it on the hub, in the sitemap and in the changelog.
+---
+
+```bash
+cp -R site/gula-darah site/asam-urat
+```
+
+Then open `site/asam-urat/index.html` and work through these steps.
+
+<Steps>
+<Step>
+
+### Rename it
+
+Set the `<title>` to `Asam urat · Sehat`, the description, the canonical URL and the crumb next to the Sehat mark in the top bar.
+
+</Step>
+<Step>
+
+### Write the lessons
+
+Replace the `lessons` array and the `<section class="demo">` blocks. Keep five to seven lessons, each built around one animation and one or two controls. [How a topic page works](/docs/topics) has the parts and the rules.
+
+</Step>
+<Step>
+
+### Set the key numbers
+
+Fill the table in the hero card with the numbers the topic teaches. Every number needs a source on [numbers and sources](/docs/numbers), added in the same PR.
+
+</Step>
+<Step>
+
+### List it on the hub
+
+Add the topic to its group in the `cats` array in `site/index.html`:
+
+```js
+{ slug: 'asam-urat', title: 'Asam urat', desc: 'Kristal di sendi dan makanan pemicunya', count: 5 },
+```
+
+The hub draws the card from it. Add a drawing for it to the `art` object next to it.
+
+</Step>
+<Step>
+
+### Add it to the sitemap and the changelog
+
+Add `"/asam-urat/"` to `hubPages` in `apps/site/lib/shared.ts`, and an entry under `### Topics` in the changelog's Unreleased section.
+
+</Step>
+</Steps>
+
+## Check it
+
+```bash
+python3 -m http.server 4731 --bind 127.0.0.1 --directory site
+```
+
+Open `http://127.0.0.1:4731/asam-urat/` at 390 pixels wide and tap through every lesson. Then run the phone width check from [deployment](/docs/deployment) on it.
