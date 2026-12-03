@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Gula darah · Sehat</title>
+<meta name="description" content="Lihat apa yang terjadi pada gula di darahmu setelah makan, lewat lima animasi yang bisa diketuk dan digeser" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#f6f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3c9c3'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23d9463f'/%3E%3Cpath d='M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z' fill='%23f2c14e'/%3E%3C/svg%3E" />
+<script type="module" src="/vendor/ui-sdk/web.js" data-cfasync="false"></script>
+<style>
+@layer ui-sdk;
+
+:root {
+  --canvas: #f6f1ec;
+  --surface: #ffffff;
+  --stage: #fbf6f3;
+  --line: rgba(60, 30, 20, 0.09);
+  --line-strong: rgba(60, 30, 20, 0.16);
+  --text: #1c1715;
+  --muted: #6e6460;
+  --faint: #a99d97;
+  --blood: #d9463f;
+  --glu: #e0a12e;
+  --glu-text: #a86a06;
+  --ins: #2f6fc4;
+  --ins-text: #2563b8;
+  --door: #5fa79b;
+  --ok: #14804a;
+  --warn: #b45f04;
+  --bad: #c62828;
+  --ok-bg: #e9f6ee;
+  --bad-bg: #fbe8e8;
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 20, 0.05), 0 8px 24px rgba(60, 30, 20, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; touch-action: manipulation; }
+html, body { margin: 0; }
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1000px 560px at 92% -6%, rgba(217, 70, 63, 0.16), transparent 62%),
+    radial-gradient(820px 480px at -10% 4%, rgba(242, 193, 78, 0.20), transparent 60%),
+    var(--canvas);
+  min-height: 100dvh;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(246, 241, 236, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.brand svg { width: 24px; height: 24px; }
+.where { display: flex; align-items: center; min-width: 0; }
+.crumb { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.crumb::before { content: "/"; margin: 0 8px; color: var(--faint); }
+.progress { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress .ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.progress .ring circle { fill: none; stroke-width: 3; }
+.progress .ring .bg { stroke: rgba(60, 30, 20, 0.12); }
+.progress .ring .fg { stroke: var(--ok); stroke-linecap: round; stroke-dasharray: 44; stroke-dashoffset: calc(44 - 44 * var(--done, 0) / var(--total, 5)); transition: stroke-dashoffset 500ms var(--ease-out); }
+.progress b { color: var(--text); font-weight: 600; }
+
+/* Hero */
+.hero { padding: 40px 16px 48px; display: grid; gap: 28px; grid-template-areas: "text" "visual" "index"; }
+.hero-text { grid-area: text; }
+.stage-hero { grid-area: visual; }
+.hero .index { grid-area: index; margin: 0; }
+.hero h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; margin: 0; max-width: 14ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--blood); }
+.hero .lede { margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 36ch; }
+.hero .cta { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.stage-hero { position: relative; padding: 20px; border-radius: 22px; isolation: isolate; }
+.stage-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(60, 30, 20, 0.15) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.stage-hero .corner { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-strong); }
+.stage-hero .tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 6px; }
+.stage-hero .tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 6px; }
+.stage-hero .bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 6px; }
+.stage-hero .br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 6px; }
+.hero-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 420px) {
+  .stage-hero { padding: 12px; }
+  .hero-card { padding: 12px; }
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--text); font-weight: 600; }
+.legend .lg { width: 14px; height: 14px; flex: none; }
+.legend .lg.wide { width: 22px; }
+.safe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.safe-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+
+/* Key numbers: one row label, then three cut-offs under Normal, Prediabetes, Diabetes */
+.safe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.safe > span { padding: 8px 10px; min-width: 0; }
+.safe .h { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.safe .h::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.safe .h.ok { color: var(--ok); }
+.safe .h.warn { color: #9a5003; }
+.safe .h.bad { color: var(--bad); }
+.safe .k { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 8px 10px 0; border-top: 1px solid var(--line); }
+.safe .v { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; padding-top: 2px; }
+@media (max-width: 359px) {
+  .safe .h { font-size: 11px; }
+  .safe .h::before { display: none; }
+  .safe .v { font-size: 14px; }
+}
+
+.index { list-style: none; margin: 28px 0 0; padding: 6px; background: rgba(255, 255, 255, 0.55); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 2px; max-width: 440px; }
+.index a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; transition: background-color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .index a:hover { background: rgba(255, 255, 255, 0.95); } }
+.index a:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.index .n { width: 22px; color: var(--faint); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.index .t { font-weight: 550; }
+.index .s { margin-left: auto; color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.index .s svg { width: 16px; height: 16px; }
+.index li[data-done] .n, .index li[data-done] .s { color: var(--ok); }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1fr 1.1fr; grid-template-areas: "text visual" "index visual"; column-gap: 56px; row-gap: 28px; padding: 72px 16px 72px; }
+  .hero-text { align-self: end; }
+  .hero .index { align-self: start; }
+  .stage-hero { align-self: center; }
+  .hero h1 { font-size: 52px; }
+}
+
+/* Lesson bands */
+.demo { border-top: 1px solid var(--line); padding: 48px 0 56px; }
+.demo:nth-of-type(even) { background: rgba(255, 255, 255, 0.35); }
+.demo h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 20px; text-wrap: balance; }
+.demo h2 .sub { color: var(--muted); font-weight: 500; }
+.demo h2 .tick { display: none; width: 22px; height: 22px; color: var(--ok); vertical-align: -4px; margin-left: 4px; }
+.demo[data-done] h2 .tick { display: inline; animation: pop 260ms var(--ease-out); }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .demo { padding: 72px 0 80px; }
+  .demo .wrap { display: grid; grid-template-columns: 320px minmax(0, 680px); column-gap: 64px; justify-content: center; align-items: start; }
+  .demo h2 { font-size: 30px; margin: 0; position: sticky; top: 92px; }
+}
+
+.card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.stage { padding: 6px 2px 0; }
+.say { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 500; min-height: 44px; padding: 12px 2px 2px; border-top: 1px solid var(--line); }
+.say svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--blood); }
+.say[data-kind="done"] svg { color: var(--ok); }
+.say span { animation: rise 220ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.note { margin: 0; color: var(--muted); font-size: 13px; }
+
+b.glu { color: var(--glu-text); }
+b.ins { color: var(--ins-text); }
+b.bad { color: var(--bad); }
+b.ok { color: var(--ok); }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .num { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.big .unit { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status:empty::before { display: none; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+
+/* Buttons */
+.btn {
+  appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 8px;
+  font: inherit; font-size: 13px; font-weight: 550; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer; background: var(--surface); color: var(--text); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(60, 30, 20, 0.06);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease-out, opacity 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; }
+.btn .kg { width: 22px; height: 12px; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.btn.primary { background: var(--text); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.btn[data-busy] { opacity: 0.55; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #faf7f5; }
+  .btn.primary:hover { background: #3a3230; }
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Segmented control (ui-sdk) */
+[data-slot="segmented-control"] { position: relative; display: inline-flex; isolation: isolate; padding: 3px; gap: 2px; border-radius: 10px; background: #efe9e4; }
+[data-slot="segmented-control-indicator"] {
+  position: absolute; z-index: -1;
+  top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height);
+  border-radius: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(60, 30, 20, 0.1);
+  transition-property: top, left, width, height; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+[data-slot="segmented-control-indicator"]:not([data-visible]) { display: none; }
+[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
+[data-slot="segmented-control-item"] { height: 28px; padding: 0 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--muted); cursor: pointer; user-select: none; transition: color 150ms ease-out; white-space: nowrap; }
+[data-slot="segmented-control-item"][data-checked] { color: var(--text); }
+[data-slot="segmented-control-item"]:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+@media (max-width: 359px) { [data-slot="segmented-control-item"] { padding: 0 9px; } }
+
+/* Slider (ui-sdk) */
+ui-slider, [data-slot="slider"] { display: block; width: 100%; }
+[data-slot="slider-control"] { display: flex; align-items: center; height: 28px; touch-action: none; cursor: pointer; }
+[data-slot="slider-track"] { display: block; position: relative; width: 100%; height: 6px; border-radius: 3px; background: #ebe4de; }
+[data-slot="slider-indicator"] { display: block; border-radius: inherit; background: var(--fill, var(--text)); height: 100%; transition: background-color 200ms ease-out; }
+[data-slot="slider-thumb"] { display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.18), 0 2px 6px rgba(60, 30, 20, 0.18); transition: scale 160ms var(--ease-out); }
+[data-slot="slider-thumb"][data-dragging] { scale: 1.1; }
+[data-slot="slider-thumb"]:has(:focus-visible) { outline: 3px solid rgba(0, 0, 0, 0.25); outline-offset: 2px; }
+
+/* Toggle chips (ui-sdk toggle group). Base look sits on our own classes so it holds before upgrade. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip, .meal {
+  appearance: none; border: 0; height: 32px; padding: 0 12px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 550; color: var(--muted);
+  background: #f3eee9; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms var(--ease-out);
+}
+.chip svg { width: 14px; height: 14px; }
+.chip:active, .meal:active { transform: scale(0.97); }
+.chip:focus-visible, .meal:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.chip:is([data-pressed], [aria-pressed="true"]), .meal:is([data-pressed], [aria-pressed="true"]) { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 6px rgba(60, 30, 20, 0.1); }
+
+/* Meal picker: a chip that holds a drawn plate */
+.meals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.meal { width: 100%; height: auto; min-height: 56px; padding: 8px 8px 8px 6px; border-radius: 12px; gap: 6px; text-align: left; line-height: 1.3; }
+.meal svg { width: 40px; height: 33px; flex: none; }
+.meal .mt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.meal .mt b { font-weight: 600; }
+.meal .mt small { font-size: 12px; font-weight: 500; color: var(--muted); }
+@media (max-width: 359px) { .meal { flex-direction: column; align-items: flex-start; padding: 8px 10px; } }
+.meal .ln { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+
+/* Shared drawing bits */
+.scene, .chart { display: block; width: 100%; height: auto; overflow: visible; }
+.scene .lbl, .chart .lbl { font-size: 10px; fill: #85766f; }
+.scene .lbl.strong { font-weight: 600; fill: var(--text); }
+.scene .lead { stroke: #b9aaa3; stroke-width: 0.8; fill: none; }
+.scene .tag { opacity: 0; transition: opacity 400ms ease-out; }
+.scene .tag[data-on] { opacity: 1; }
+.p { animation: flow 6.5s linear infinite; transition: opacity 300ms ease-out; }
+.p[data-off] { opacity: 0; }
+@keyframes flow { from { transform: translateX(-30px); } to { transform: translateX(392px); } }
+.bob { animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-1.6px); } }
+[data-paused] :is(.p, .bob, .enter) { animation-play-state: paused; }
+
+/* Gut: bowl, stomach, small intestine, vessel */
+.mound { transform-box: fill-box; transform-origin: bottom; transition: transform 500ms var(--ease-out); }
+.gut[data-eaten] .mound { transform: scaleY(0.2); }
+.stomach { transform-box: fill-box; transform-origin: center; }
+.stomach.churn { animation: churn 800ms ease-in-out; }
+@keyframes churn { 25% { transform: scale(1.035, 0.97); } 50% { transform: scale(0.975, 1.03); } 75% { transform: scale(1.02, 0.985); } }
+.chyme { opacity: 0; transition: opacity 500ms ease-out; }
+.gut[data-chyme] .chyme { opacity: 1; }
+
+/* Body: vessel, pancreas, a cell with a lock and a door */
+.wait { transition: opacity 300ms ease-out; }
+.wait[data-off] { opacity: 0; }
+.door rect { transition: transform 450ms var(--ease-out); }
+.body[data-open] .door .dl { transform: translateX(-6px); }
+.body[data-open] .door .dr { transform: translateX(6px); }
+.body[data-ajar] .door .dl { transform: translateX(-1.5px); }
+.body[data-ajar] .door .dr { transform: translateX(1.5px); }
+.dock { opacity: 0; transition: opacity 300ms ease-out; }
+.body[data-docked] .dock { opacity: 1; }
+.islets { transition: opacity 400ms ease-out; }
+.body[data-mode="kurang"] .islets { opacity: 0.22; }
+.islet { transform-box: fill-box; transform-origin: center; }
+.islet.fire { animation: fire 700ms var(--ease-out); }
+@keyframes fire { 30% { transform: scale(1.4); } }
+.lock .rust { opacity: 0; transition: opacity 400ms ease-out; }
+.lock .body-l { transition: fill 400ms ease-out, stroke 400ms ease-out; }
+.body[data-mode="macet"] .lock .rust { opacity: 1; }
+.body[data-mode="macet"] .lock .body-l { fill: #c7a08a; stroke: #8a5a3a; }
+.enter { animation: enter 3.6s linear infinite; opacity: 0; }
+@keyframes enter {
+  0% { transform: translate(258px, 108px); opacity: 0; }
+  12% { opacity: 1; }
+  38% { transform: translate(292px, 112px); }
+  60% { transform: translate(292px, 146px); opacity: 1; }
+  100% { transform: translate(232px, 206px); opacity: 0; }
+}
+
+/* Gauge */
+.gauge { position: relative; height: 34px; }
+.gauge .bar { position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04); }
+.gauge .knob { position: absolute; left: calc(var(--p, 0%) - 9px); transition: left 500ms var(--ease-out); top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.2), 0 2px 6px rgba(60, 30, 20, 0.2); }
+.gauge .knob::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--text); }
+.scale { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scale span { position: absolute; translate: -50% 0; white-space: nowrap; }
+
+/* Chart */
+.chart .tick { font-size: 10px; fill: #85766f; font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: rgba(60, 30, 20, 0.08); }
+.chart .limit { stroke: var(--bad); stroke-dasharray: 4 4; opacity: 0.7; }
+.chart .limit-t { font-size: 10px; fill: var(--bad); font-weight: 600; }
+.chart .ln { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart .area { opacity: 0.1; }
+.chart .curve { transition: opacity 250ms ease-out; }
+.chart .curve[data-dim] { opacity: 0.35; }
+.chart .peak { opacity: 0; transition: opacity 250ms ease-out; }
+.chart .peak[data-on] { opacity: 1; }
+.chart .peak text { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Lab */
+.lab .sliders { display: flex; flex-direction: column; gap: 12px; }
+.lab .shead { display: flex; align-items: center; gap: 8px; }
+.lab .shead svg { width: 14px; height: 14px; flex: none; }
+.lab .name { font-weight: 600; }
+.lab .what { color: var(--muted); font-size: 13px; }
+.lab .val { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+.lab .shead .status { min-width: 96px; justify-content: flex-end; }
+.slot { transform-box: fill-box; transform-origin: center; transition: opacity 250ms ease-out, transform 250ms var(--ease-out); }
+.slot[data-off] { opacity: 0; transform: scale(0.3); }
+
+/* Summary */
+.wrapup { border-top: 1px solid var(--line); padding: 56px 0 64px; }
+.wrapup h2 { margin: 0 0 20px; font-size: 26px; letter-spacing: -0.02em; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.points li { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.points svg { width: 22px; height: 22px; color: var(--blood); }
+.points b { font-size: 15px; }
+.points span { color: var(--muted); }
+@media (min-width: 900px) { .points { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.end { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot { color: var(--muted); font-size: 12px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .p { animation: none; transform: translateX(var(--x, 0px)); }
+  .bob { animation: none; }
+  .enter { display: none; }
+  .door rect, .gauge .knob, .progress .ring .fg, [data-slot="segmented-control-indicator"], .mound, .chyme, .wait, .dock, .islets, .slot, .lock .rust, .lock .body-l, .chart .curve, .chart .peak, .scene .tag { transition: none; }
+  .stomach.churn, .islet.fire, .say span, .demo[data-done] h2 .tick { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="g-stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="5" fill="#c9705f"/><rect width="2" height="5" fill="#b65c4c"/></pattern>
+    <pattern id="g-gut" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="5" height="5" fill="#dc9a88"/><rect width="2" height="5" fill="#cf8a77"/></pattern>
+    <linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2420"/><stop offset="0.5" stop-color="#c8443b"/><stop offset="1" stop-color="#9e2420"/></linearGradient>
+    <radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#c0453d"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+    <radialGradient id="g-rbc-big" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d9675d"/><stop offset="0.38" stop-color="#cf5047"/><stop offset="0.72" stop-color="#c2433b"/><stop offset="0.92" stop-color="#a42c26"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+    <radialGradient id="g-stomach" cx="0.4" cy="0.45" r="0.65"><stop offset="0" stop-color="#f3bcae"/><stop offset="1" stop-color="#dd8f7f"/></radialGradient>
+    <radialGradient id="g-cyto" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#fff6ef"/><stop offset="1" stop-color="#f9dccb"/></radialGradient>
+    <linearGradient id="g-panc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d3b3"/><stop offset="1" stop-color="#e3aa84"/></linearGradient>
+    <radialGradient id="g-plasma" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#fcf0d8"/><stop offset="1" stop-color="#f3d8a8"/></radialGradient>
+    <g id="glu"><path d="M0-4.4L3.8-2.2V2.2L0 4.4-3.8 2.2V-2.2Z" fill="#fff3d4" stroke="#c98a1c" stroke-width="1.1" stroke-linejoin="round"/><circle cx="3.8" cy="-2.2" r="1.1" fill="#d9463f"/></g>
+    <g id="key"><circle cx="-5" r="3.6" fill="#dce8fa" stroke="#2f6fc4" stroke-width="1.7"/><path d="M-1.4 0H7.4M4.6 0V2.8M7 0V2.2" fill="none" stroke="#2f6fc4" stroke-width="1.7" stroke-linecap="round"/></g>
+    <g id="rbc"><ellipse rx="7.5" ry="5" fill="url(#g-rbc)"/><ellipse rx="3.4" ry="1.9" fill="#a92e28" opacity=".35"/></g>
+    <g id="grain"><ellipse rx="3.4" ry="1.7" fill="#fffdf6" stroke="#d9ccb6" stroke-width=".7"/></g>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="where">
+    <a class="brand" href="/" aria-label="Sehat, semua topik">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3c9c3"/><circle cx="16" cy="16" r="10.5" fill="#d9463f"/><path d="M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z" fill="#f2c14e"/><circle cx="12" cy="19" r="1.8" fill="#ffd08a"/><circle cx="19.5" cy="20.5" r="1.4" fill="#8be3b0"/></svg>
+      Sehat
+    </a>
+      <span class="crumb">Gula darah</span>
+    </div>
+    <span class="progress" id="progress" style="--done:0">
+      <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
+      <span><b id="done-count">0</b>/<span id="total-count">5</span> selesai</span>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>Lihat apa yang terjadi pada <em>gula darahmu</em> setelah makan</h1>
+      <p class="lede">Lima animasi kecil. Ketuk dan geser sendiri, tanpa istilah ribet</p>
+      <div class="cta" id="cta"></div>
+    </div>
+    <ol class="index" id="index"></ol>
+    <div class="stage-hero">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="hero-card">
+        <div class="stage" id="hero-art"></div>
+        <div class="legend">
+          <span><svg class="lg" viewBox="-6 -6 12 12" aria-hidden="true"><use href="#glu"/></svg><b>Glukosa</b> gula</span>
+          <span><svg class="lg wide" viewBox="-10 -5 18 10" aria-hidden="true"><use href="#key"/></svg><b>Insulin</b> kunci</span>
+          <span><svg class="lg" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="2" width="5.4" height="10" rx="2.4" fill="#64ab9e" stroke="#3f7e74"/><rect x="7.6" y="2" width="5.4" height="10" rx="2.4" fill="#64ab9e" stroke="#3f7e74"/></svg><b>Pintu sel</b> jalan masuk</span>
+          <span><svg class="lg wide" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7.5C1 4 3.5 2 6.5 2.6 9 3 10 4.5 13 4.3 16 4 19 3 21.5 4 23.5 5 23 7.5 21 8 18 8.8 15 8.2 12.5 9.2 9.5 10.5 8.6 12.6 5.6 12.4 3 12.2 1.8 10 1.5 7.5Z" fill="#efc29f" stroke="#c98a68"/><circle cx="7" cy="7" r="1.6" fill="#c27aa0"/><circle cx="15" cy="6.2" r="1.4" fill="#c27aa0"/></svg><b>Pankreas</b> pembuat insulin</span>
+        </div>
+        <div class="safe-head"><h2>Angka patokan</h2><span class="note">mg/dL</span></div>
+        <div class="safe">
+          <span class="h ok">Normal</span><span class="h warn">Prediabetes</span><span class="h bad">Diabetes</span>
+          <span class="k">Puasa</span><span class="v">&lt; 100</span><span class="v">100-125</span><span class="v">≥ 126</span>
+          <span class="k">2 jam setelah makan</span><span class="v">&lt; 140</span><span class="v">140-199</span><span class="v">≥ 200</span>
+          <span class="k">HbA1c</span><span class="v">&lt; 5,7%</span><span class="v">5,7-6,4%</span><span class="v">≥ 6,5%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l1">
+    <div class="wrap">
+      <h2>Dari nasi jadi gula <span class="sub">ketuk, ikuti nasinya sampai ke darah</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l1-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l1-num">85</span><span class="unit">mg/dL gula darah</span></div>
+            <span class="status" id="l1-st"></span>
+          </div>
+          <div class="row">
+            <ui-button id="l1-go"><button class="btn primary" id="l1-go-label">Makan nasi</button></ui-button>
+          </div>
+          <p class="say" id="l1-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l2">
+    <div class="wrap">
+      <h2>Insulin si kunci <span class="sub">kirim insulin, buka pintu sel</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l2-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l2-num">135</span><span class="unit">mg/dL gula darah</span></div>
+            <span class="status" id="l2-st"></span>
+          </div>
+          <div class="row">
+            <ui-button id="l2-go"><button class="btn primary"><svg class="kg" id="l2-go-key" viewBox="-10 -5 18 10" aria-hidden="true"><use href="#key"/></svg><span id="l2-go-label">Kirim insulin</span></button></ui-button>
+          </div>
+          <p class="say" id="l2-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l3">
+    <div class="wrap">
+      <h2>Kalau kuncinya macet <span class="sub">pilih masalahnya, lihat gulanya menumpuk</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l3-art"></div>
+          <div>
+            <div class="spread">
+              <div class="big"><span class="num" id="l3-num">90</span><span class="unit">mg/dL gula puasa</span></div>
+              <span class="status" id="l3-st"></span>
+            </div>
+            <div class="gauge" id="l3-gauge"></div>
+            <div class="scale" id="l3-scale"></div>
+          </div>
+          <div class="spread">
+            <ui-segmented-control aria-label="Keadaan" default-value="normal" id="l3-mode">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="normal">Normal</ui-segmented-control-item>
+              <ui-segmented-control-item value="macet">Kunci macet</ui-segmented-control-item>
+              <ui-segmented-control-item value="kurang">Insulin kurang</ui-segmented-control-item>
+            </ui-segmented-control>
+            <ui-button id="l3-go"><button class="btn primary"><svg class="kg" viewBox="-10 -5 18 10" aria-hidden="true"><use href="#key"/></svg>Kirim insulin</button></ui-button>
+          </div>
+          <p class="say" id="l3-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l4">
+    <div class="wrap">
+      <h2>Naik turun setelah makan <span class="sub">pilih piring, lihat gula 2 jam berikutnya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="spread">
+            <div class="big"><span class="num" id="l4-num">90</span><span class="unit" id="l4-unit">mg/dL · menit 0</span></div>
+            <span class="status" id="l4-st"></span>
+          </div>
+          <div class="stage" id="l4-art"></div>
+          <ui-toggle-group class="meals" aria-label="Pilih makanan" id="l4-meal"></ui-toggle-group>
+          <p class="say" id="l4-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo lab" id="l5">
+    <div class="wrap">
+      <h2>Angka di kertas lab <span class="sub">geser angkanya, baca artinya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l5-art"></div>
+          <div class="sliders">
+            <div class="srow">
+              <div class="shead"><svg viewBox="-6 -6 12 12" aria-hidden="true"><use href="#glu"/></svg><span class="name">Gula puasa</span><span class="val" id="l5-fpg-v"></span><span class="status" id="l5-fpg-s"></span></div>
+              <ui-slider default-value="90" min="70" max="200" step="1" id="l5-fpg">
+                <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Gula puasa"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+              </ui-slider>
+            </div>
+            <div class="srow">
+              <div class="shead"><svg viewBox="-8 -6 16 12" aria-hidden="true"><use href="#rbc"/></svg><span class="name">HbA1c</span><span class="val" id="l5-a1c-v"></span><span class="status" id="l5-a1c-s"></span></div>
+              <ui-slider default-value="5.2" min="4" max="10" step="0.1" id="l5-a1c">
+                <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="HbA1c"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+              </ui-slider>
+            </div>
+          </div>
+          <p class="say" id="l5-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrapup">
+    <div class="wrap">
+      <h2>Ringkasnya</h2>
+      <ul class="points" id="points"></ul>
+      <div class="end">
+        <p class="foot">Angka perkiraan untuk belajar. Bukan pengganti dokter.</p>
+        <a class="btn" href="#top">Kembali ke atas</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script data-cfasync="false">
+const I = {
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 2v5"/><path d="M6 12l3-4 4-1 3 4 3 1"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  circleCheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  tap: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  flask: '<path d="M9 3h6"/><path d="M10 3v6L4.3 18.5A2 2 0 0 0 6 21.5h12a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/>',
+  silent: '<path d="M2 12h4l2-5 4 10 2-5h8"/>',
+};
+const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+const EASE_IO = 'cubic-bezier(0.65, 0, 0.35, 1)';
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+const seeded = (seed) => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+
+const lessons = [['l1', 'Dari nasi jadi gula'], ['l2', 'Insulin si kunci'], ['l3', 'Kalau kuncinya macet'], ['l4', 'Naik turun setelah makan'], ['l5', 'Angka di kertas lab']];
+$('#total-count').textContent = lessons.length;
+$('#progress').style.setProperty('--total', lessons.length);
+$('#cta').innerHTML = `<a class="btn primary" href="#l1">Mulai ${icon('arrowDown')}</a>`;
+$('#index').innerHTML = lessons.map(([id, t], i) => `<li data-id="${id}"><a href="#${id}"><span class="n">0${i + 1}</span><span class="t">${t}</span><span class="s"></span></a></li>`).join('');
+document.querySelectorAll('.tick-slot').forEach((el) => { el.outerHTML = icon('circleCheck', 'tick'); });
+$('#points').innerHTML = [
+  ['silent', 'Awalnya tidak terasa', 'Gula tinggi bisa bertahun-tahun tanpa gejala. Cek walau merasa sehat'],
+  ['flask', 'Cek puasa dan HbA1c', 'Puasa di bawah 100, HbA1c di bawah 5,7%'],
+  ['walk', 'Makan, gerak, dokter', 'Kurangi gula dan nasi putih, gerak 150 menit seminggu, ikuti saran dokter'],
+].map(([ic, t, d]) => `<li>${icon(ic)}<b>${t}</b><span>${d}</span></li>`).join('');
+
+const done = new Set();
+function markDone(id) {
+  if (done.has(id)) return;
+  done.add(id);
+  $('#' + id).toggleAttribute('data-done', true);
+  const li = $(`#index li[data-id="${id}"]`);
+  li.toggleAttribute('data-done', true);
+  li.querySelector('.s').innerHTML = `${icon('check')}Selesai`;
+  $('#done-count').textContent = done.size;
+  $('#progress').style.setProperty('--done', done.size);
+}
+
+const rules = {
+  fpg: (v) => v < 100 ? ['ok', 'Normal'] : v < 126 ? ['warn', 'Prediabetes'] : ['bad', 'Diabetes'],
+  a1c: (v) => v < 5.7 ? ['ok', 'Normal'] : v < 6.5 ? ['warn', 'Prediabetes'] : ['bad', 'Diabetes'],
+};
+const fillFor = { ok: 'var(--ok)', warn: '#e0851a', bad: 'var(--bad)' };
+const setStatus = (el, [k, label]) => { el.className = 'status ' + k; el.textContent = label; };
+const clearStatus = (el) => { el.className = 'status'; el.textContent = ''; };
+function say(el, html, kind = 'tap') {
+  if (el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.dataset.kind = kind;
+  el.innerHTML = `${icon(kind === 'done' ? 'circleCheck' : 'tap')}<span>${html}</span>`;
+}
+const busy = (btn, on) => btn.querySelector('button').toggleAttribute('data-busy', on);
+
+// Count a number up or down with an ease-out, so the reading lands with the animation.
+function count(el, from, to, ms = 800) {
+  if (reduced || from === to) { el.textContent = to; return; }
+  const t0 = performance.now();
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// One-shot motion on an SVG node. Keeps the end transform; opacity goes back to CSS.
+function fly(node, frames, { ms = 900, delay = 0, easing = EASE_IO } = {}) {
+  const end = frames[frames.length - 1].transform;
+  if (reduced) { if (end) node.style.transform = end; return Promise.resolve(); }
+  const a = node.animate(frames, { duration: ms, delay, easing, fill: 'both' });
+  return a.finished.then(() => { if (end) node.style.transform = end; a.cancel(); }, () => {});
+}
+const svgEl = (tag, attrs, parent) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+function gauge(root, scaleEl, { min, max, stops, ticks }) {
+  const pct = (v) => (clamp(v, min, max) - min) / (max - min) * 100;
+  root.innerHTML = `<div class="bar" style="background:linear-gradient(90deg, ${stops.map(([v, c]) => `${c} ${pct(v).toFixed(1)}%`).join(', ')})"></div><span class="knob"></span>`;
+  scaleEl.innerHTML = ticks.map((v) => `<span style="left:${pct(v)}%">${v}</span>`).join('');
+  const knob = root.querySelector('.knob');
+  return (v) => knob.style.setProperty('--p', pct(v).toFixed(2) + '%');
+}
+
+// Particles that ride the blood flow. Seeded so every load looks the same.
+const shapes = {
+  rbc: '<use href="#rbc"/>',
+  glu: '<use href="#glu"/>',
+  key: '<use href="#key"/>',
+  plt: '<circle r="1.3" fill="#f0a3a0"/>',
+};
+function particles(kinds, { y0, h, seed = 3 }) {
+  const rnd = seeded(seed);
+  const out = [];
+  kinds.forEach(([kind, n]) => {
+    for (let i = 0; i < n; i++) {
+      const cy = y0 + rnd() * h;
+      const delay = -(rnd() * 6.5).toFixed(2);
+      const x = Math.round(rnd() * 350);
+      out.push(`<g class="p ${kind}" style="animation-delay:${delay}s;--x:${x}px"><g transform="translate(0 ${cy.toFixed(1)})">${shapes[kind]}</g></g>`);
+    }
+  });
+  return out.join('');
+}
+const showFlow = (svg, kind, n) => svg.querySelectorAll('.p.' + kind).forEach((p, i) => p.toggleAttribute('data-off', i >= n));
+
+/* Gut scene: bowl, stomach, small intestine with villi, capillaries, vessel */
+const CAPS = [194, 258, 322];
+function gut(id) {
+  const villi = Array.from({ length: 13 }, (_, i) => 162 + i * 16).map((x) => `<path d="M${x - 5} 149V137a5 5 0 0 1 10 0V149Z" fill="#f2b9a8" stroke="#d98d7b" stroke-width=".8"/><path d="M${x - 2} 148V138a2 2 0 0 1 4 0V148" fill="none" stroke="#c8443b" stroke-width=".9"/>`).join('');
+  const rice = [[292, 30, -20], [300, 22, 15], [310, 28, -5], [318, 19, 30], [326, 27, 0], [336, 22, -25], [342, 32, 10], [304, 34, 40], [322, 34, -35], [312, 16, 5]]
+    .map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.5" transform="rotate(${r} ${x} ${y})" fill="none" stroke="#e5dac8" stroke-width=".8"/>`).join('');
+  return `<svg class="scene gut" id="${id}" viewBox="0 0 360 256" role="img" aria-label="Nasi dicerna di lambung dan usus, lalu gulanya masuk ke pembuluh darah">
+    <defs><clipPath id="${id}-lumen"><rect y="200" width="360" height="30"/></clipPath></defs>
+    ${CAPS.map((x) => `<path d="M${x} 152V202" stroke="#ecc3b4" stroke-width="7"/><path d="M${x} 152V202" stroke="#b8322c" stroke-width="3.4"/>`).join('')}
+    <rect y="188" width="360" height="4" fill="#ecc3b4"/><rect y="192" width="360" height="5" fill="url(#g-stripe)"/><rect y="197" width="360" height="3" fill="#f7ddd5"/>
+    <rect y="200" width="360" height="30" fill="url(#g-lumen)"/>
+    <rect y="230" width="360" height="3" fill="#f7ddd5"/><rect y="233" width="360" height="5" fill="url(#g-stripe)"/><rect y="238" width="360" height="4" fill="#ecc3b4"/>
+    ${CAPS.map((x) => `<rect x="${x - 1.7}" y="186" width="3.4" height="15" fill="#b8322c"/>`).join('')}
+    <g clip-path="url(#${id}-lumen)">${particles([['rbc', 8], ['plt', 5], ['glu', 12]], { y0: 207, h: 16, seed: 11 })}</g>
+
+    <path d="M122 90C146 92 152 112 152 132" stroke="#e3a897" stroke-width="24" fill="none" stroke-linecap="round"/>
+    <path d="M154 112H360V162H154A14 14 0 0 1 140 148V126A14 14 0 0 1 154 112Z" fill="#e3a897"/>
+    <rect x="150" y="113" width="210" height="5" fill="url(#g-gut)"/><rect x="150" y="156" width="210" height="5" fill="url(#g-gut)"/>
+    <path d="M122 90C146 92 152 112 152 132" stroke="#fbecd8" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M156 120H360V149H156A9 9 0 0 1 147 140V129A9 9 0 0 1 156 120Z" fill="#fbecd8"/>
+    <rect x="150" y="148" width="210" height="8" fill="#f2b9a8"/>
+    <path d="M152 152.5H360" stroke="#c8443b" stroke-width="1.2" opacity=".75"/>
+    ${villi}
+
+    <path d="M78 0V30" stroke="#d98f7f" stroke-width="14"/><path d="M78 0V28" stroke="#f0c6b8" stroke-width="5"/>
+    <g class="stomach">
+      <path d="M70 24C52 14 26 22 20 48C14 76 30 104 62 108C90 112 114 104 132 96L130 80C112 86 92 86 80 74C70 64 72 44 82 32Z" fill="url(#g-stomach)" stroke="#bf6f5f" stroke-width="1.4" stroke-linejoin="round"/>
+      <path class="chyme" d="M30 58C32 44 50 38 60 48C70 58 64 80 80 90C92 97 110 96 122 91C112 99 92 104 70 102C46 100 28 80 30 58Z" fill="#f8e3c8"/>
+      <path d="M32 54C42 48 50 58 58 52M28 74C40 68 50 78 62 72M44 94C56 88 66 98 80 92M90 98C100 92 108 100 118 94" fill="none" stroke="#c98274" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+      <path d="M124 82.5L128 96" stroke="#a95a4b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <g class="bowl">
+      <path class="mound" d="M283 38C285 20 300 12 316 12S347 20 349 38Z" fill="#fffaf1" stroke="#e6dccb"/>
+      <g class="mound">${rice}</g>
+      <path d="M276 38H356C354 58 338 70 316 70S278 58 276 38Z" fill="#9cb8cc" stroke="#6f8ea6"/>
+      <path d="M279 46H353" stroke="#d3e0ea" stroke-width="2"/><path d="M284 52l4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3" fill="none" stroke="#6f8ea6" stroke-width="1"/>
+      <rect x="302" y="69" width="28" height="5" rx="2" fill="#6f8ea6"/>
+    </g>
+
+    <text class="lbl" x="316" y="90" text-anchor="middle">Nasi</text>
+    <path class="lead" d="M26 119L31 104"/><text class="lbl" x="6" y="130">Lambung</text>
+    <path class="lead" d="M274 106V113"/><text class="lbl" x="250" y="102">Usus halus</text>
+    <path class="lead" d="M40 244V240"/><text class="lbl" x="6" y="254">Pembuluh darah</text>
+    <g class="tag glu-tag"><path class="lead" d="M226 171V141"/><text class="lbl" x="206" y="181">Glukosa</text></g>
+    <g class="fx"></g>
+  </svg>`;
+}
+
+/* Body scene: vessel on top, pancreas bottom left, a body cell with a lock and a door */
+const CELL = 'M166 168C166 142 186 130 214 130H316C338 130 352 144 352 166V214C352 236 338 248 316 248H202C180 248 166 234 166 212Z';
+const SPOTS = [[270, 113], [256, 106], [284, 105], [306, 113], [318, 105], [246, 116], [332, 114], [298, 105], [344, 106], [262, 117]];
+const MITO = [[214, 214], [258, 230]];
+const DOCK = [228, 110];
+function scene(id, { rbc = 9, glu = 14, keys = 0, hero = false } = {}) {
+  const islets = [[42, 200], [80, 190], [114, 188]].map(([x, y]) => `<g transform="translate(${x} ${y})"><g class="islet"><circle r="5" fill="#f7dbe7" stroke="#c27aa0" stroke-width=".8"/><circle cx="-1.7" cy="-1" r="1" fill="#c27aa0"/><circle cx="1.8" cy="-.5" r="1" fill="#c27aa0"/><circle cy="2" r="1" fill="#c27aa0"/></g></g>`).join('');
+  const mito = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="17" ry="7.5" fill="#f2b68c" stroke="#c9774a"/><path d="M-11 0l3-4.5 3 9 3-9 3 9 3-9 3 9 3-4.5" fill="none" stroke="#c9774a" stroke-width=".9" stroke-linejoin="round"/></g>`;
+  return `<svg class="scene body" id="${id}" viewBox="0 0 360 256" role="img" aria-label="Pembuluh darah, pankreas, dan sel tubuh dengan pintu untuk gula">
+    <defs><clipPath id="${id}-lumen"><rect y="34" width="360" height="52"/></clipPath></defs>
+    <rect x="51" y="94" width="18" height="86" rx="4" fill="#ecc3b4"/><rect x="55" y="86" width="10" height="92" fill="url(#g-stripe)"/><rect x="57" y="86" width="6" height="92" fill="#b8322c"/>
+    <rect y="22" width="360" height="4" fill="#ecc3b4"/><rect y="26" width="360" height="5" fill="url(#g-stripe)"/><rect y="31" width="360" height="3" fill="#f7ddd5"/>
+    <rect y="34" width="360" height="52" fill="url(#g-lumen)"/>
+    <rect y="86" width="360" height="3" fill="#f7ddd5"/><rect y="89" width="360" height="5" fill="url(#g-stripe)"/><rect y="94" width="360" height="4" fill="#ecc3b4"/>
+    <rect x="57" y="84" width="6" height="16" fill="#b8322c"/>
+    <g clip-path="url(#${id}-lumen)">${particles([['rbc', rbc], ['plt', 6], ['glu', glu], ['key', keys]], { y0: 41, h: 38, seed: 7 })}</g>
+
+    <g class="panc">
+      <path d="M14 200C10 180 26 166 46 170C62 173 74 182 92 180C110 178 126 172 138 176C148 180 146 194 134 198C118 203 102 200 86 206C68 213 60 230 40 228C22 226 18 214 14 200Z" fill="url(#g-panc)" stroke="#c98a68" stroke-width="1.2"/>
+      <path d="M24 186c5-4 10-4 14 0M28 214c5-4 10-4 14 0M54 198c5-4 10-4 14 0M96 194c5-4 10-4 14 0M124 182c4-3 8-3 11 0M64 184c4-3 8-3 11 0" stroke="#d99d78" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <g class="islets">${islets}</g>
+    </g>
+
+    <g class="cell">
+      <path d="${CELL}" fill="url(#g-cyto)" stroke="#d99b82" stroke-width="5"/>
+      <path d="${CELL}" fill="none" stroke="#fbe3d6" stroke-width="1.3"/>
+      <path d="M186 166c6-4 12 4 18 0s12 4 18 0M184 178c6-4 12 4 18 0s12 4 18 0" stroke="#efc6b4" stroke-width="1.4" fill="none"/>
+      ${mito(214, 214, -14)}${mito(258, 230, 8)}
+      <circle cx="314" cy="206" r="23" fill="#d3b8da" stroke="#a487b6" stroke-width="1.2"/>
+      <circle cx="320" cy="200" r="6.5" fill="#a487b6"/><circle cx="304" cy="214" r="1.5" fill="#b89ac6"/><circle cx="312" cy="220" r="1.2" fill="#b89ac6"/><circle cx="326" cy="214" r="1.4" fill="#b89ac6"/>
+    </g>
+    <g class="lock">
+      <rect x="225" y="128" width="6" height="14" rx="2" fill="#93a9d8" stroke="#5677b0"/>
+      <path class="body-l" d="M219 114h5v9h8v-9h5v14a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3Z" fill="#93a9d8" stroke="#5677b0"/>
+      <g class="rust"><circle cx="221.5" cy="118" r="1.5" fill="#9c5a32"/><circle cx="234.5" cy="125" r="1.9" fill="#9c5a32"/><circle cx="226" cy="128" r="1.3" fill="#b06a3c"/><circle cx="234" cy="116.5" r="1.1" fill="#b06a3c"/></g>
+    </g>
+    <g class="door"><rect class="dl" x="281" y="121" width="10" height="18" rx="4" fill="#64ab9e" stroke="#3f7e74"/><rect class="dr" x="293" y="121" width="10" height="18" rx="4" fill="#64ab9e" stroke="#3f7e74"/></g>
+    <g class="dock" transform="translate(${DOCK[0]} ${DOCK[1]}) rotate(90)"><use href="#key"/></g>
+    ${SPOTS.map(([x, y], i) => `<g class="wait" data-off style="transform:translate(${x}px,${y}px)"><g class="bob" style="animation-delay:-${(i * 0.41).toFixed(2)}s"><use href="#glu"/></g></g>`).join('')}
+    ${hero ? [0, 1.2, 2.4].map((d) => `<g class="enter" style="animation-delay:-${d}s"><use href="#glu"/></g>`).join('') : ''}
+
+    <path class="lead" d="M40 15V28"/><text class="lbl" x="6" y="12">Pembuluh darah</text>
+    <path class="lead" d="M24 152V178"/><text class="lbl" x="6" y="148">Pankreas</text>
+    <path class="lead" d="M208 116L218 119"/><text class="lbl" x="${hero ? 150 : 148}" y="119">Lubang kunci</text>
+    <path class="lead" d="M302 151L299 141"/><text class="lbl" x="295" y="161">Pintu gula</text>
+    <text class="lbl" x="190" y="239">Sel tubuh</text>
+    <g class="fx"></g>
+  </svg>`;
+}
+
+// Controller for a body scene: send insulin keys, open the door, move glucose in.
+function bodyCtl(svg) {
+  const fx = svg.querySelector('.fx');
+  const waits = [...svg.querySelectorAll('.wait')];
+  const ctl = {
+    waiting: () => waits.filter((w) => !w.hasAttribute('data-off')),
+    // Fill the pool to n; new ones float down out of the vessel.
+    fill(n, { animate = true } = {}) {
+      const ps = [];
+      let k = 0;
+      waits.forEach((w, i) => {
+        const on = !w.hasAttribute('data-off');
+        if (i >= n) { w.toggleAttribute('data-off', true); return; }
+        if (on) return;
+        const [x, y] = SPOTS[i];
+        w.removeAttribute('data-off');
+        if (animate) ps.push(fly(w, [{ transform: `translate(${x}px, 90px)`, opacity: 0 }, { transform: `translate(${x}px, ${y}px)`, opacity: 1 }], { ms: 600, delay: k++ * 110, easing: EASE_OUT }));
+      });
+      return Promise.all(ps);
+    },
+    fire() {
+      svg.querySelectorAll('.islet').forEach((n) => { n.classList.remove('fire'); n.getBoundingClientRect(); n.classList.add('fire'); });
+    },
+    // A key leaves the pancreas, rides up the branch and along the vessel, then drops to the lock.
+    sendKey({ delay = 0, end = [DOCK[0], DOCK[1], 90], fade = false, ms = 1500 } = {}) {
+      const g = svgEl('g', {}, fx);
+      g.innerHTML = '<use href="#key"/>';
+      const t = (x, y, r, s = 1) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
+      const frames = end[1] < 90
+        ? [
+          { transform: t(80, 190, -90, 0.3), opacity: 0 },
+          { transform: t(60, 172, -90), opacity: 1, offset: 0.14 },
+          { transform: t(60, 66, -90), opacity: 1, offset: 0.55 },
+          { transform: t(end[0], end[1], end[2]), opacity: 0 },
+        ]
+        : [
+          { transform: t(80, 190, -90, 0.3), opacity: 0 },
+          { transform: t(60, 172, -90), opacity: 1, offset: 0.1 },
+          { transform: t(60, 66, -90), opacity: 1, offset: 0.36 },
+          { transform: t(94, 60, 0), opacity: 1, offset: 0.46 },
+          { transform: t(end[0] - 4, 62, 0), opacity: 1, offset: 0.78 },
+          { transform: t(end[0], end[1], end[2]), opacity: 1 },
+        ];
+      const done = fly(g, frames, { ms, delay, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }).then(() => {
+        if (!fade) return;
+        return fly(g, [{ transform: t(end[0], end[1], end[2]), opacity: 1 }, { transform: t(end[0], end[1] - 6, end[2]), opacity: 0 }], { ms: 400, easing: EASE_OUT }).then(() => g.remove());
+      });
+      if (fade && end[1] < 90) done.then(() => g.remove());
+      return { node: g, done };
+    },
+    wiggle(g) {
+      const t = (r) => `translate(${DOCK[0]}px, ${DOCK[1]}px) rotate(${r}deg) scale(1)`;
+      return fly(g, [90, 76, 104, 80, 98, 90].map((r) => ({ transform: t(r) })), { ms: 700, easing: 'linear' });
+    },
+    dropKey(g) {
+      const t = `translate(${DOCK[0]}px, ${DOCK[1]}px) rotate(90deg) scale(1)`;
+      return fly(g, [{ transform: t, opacity: 1 }, { transform: `translate(${DOCK[0]}px, ${DOCK[1] - 8}px) rotate(90deg) scale(0.6)`, opacity: 0 }], { ms: 350, easing: EASE_OUT }).then(() => g.remove());
+    },
+    // The lock tells the door to open: a small signal runs under the membrane.
+    signal(weak = false) {
+      const c = svgEl('circle', { r: 2.4, fill: weak ? '#9aa9c6' : '#2f6fc4' }, fx);
+      return fly(c, [{ transform: 'translate(228px, 142px)', opacity: 0 }, { transform: 'translate(240px, 142px)', opacity: 1, offset: 0.2 }, { transform: 'translate(290px, 142px)', opacity: weak ? 0.3 : 1 }], { ms: weak ? 700 : 420 }).then(() => c.remove());
+    },
+    spark([x, y]) {
+      const c = svgEl('circle', { cx: x, cy: y, r: 10, fill: '#ffd86b', style: 'transform-box: fill-box; transform-origin: center' }, fx);
+      if (reduced) { c.remove(); return; }
+      c.animate([{ opacity: 0, transform: 'scale(0.3)' }, { opacity: 0.85, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.5)' }], { duration: 520, easing: EASE_OUT }).onfinish = () => c.remove();
+    },
+    // One glucose goes through the door to a mitochondrion and turns into energy.
+    enter(w, { delay = 0, slow = false } = {}) {
+      const i = waits.indexOf(w), [x, y] = SPOTS[i], m = MITO[i % 2];
+      const frames = [
+        { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 1 },
+        { transform: 'translate(292px, 113px) scale(1)', opacity: 1, offset: slow ? 0.25 : 0.3 },
+        { transform: 'translate(292px, 146px) scale(0.9)', opacity: 1, offset: slow ? 0.75 : 0.55 },
+        { transform: `translate(${m[0]}px, ${m[1]}px) scale(0.5)`, opacity: 0 },
+      ];
+      const finish = () => {
+        w.style.transition = 'none';
+        w.setAttribute('data-off', '');
+        w.style.transform = `translate(${x}px, ${y}px)`;
+        w.getBoundingClientRect();
+        w.style.transition = '';
+        ctl.spark(m);
+      };
+      if (reduced) { finish(); return Promise.resolve(); }
+      const a = w.animate(frames, { duration: slow ? 2200 : 1100, delay, easing: EASE_IO, fill: 'both' });
+      return a.finished.then(() => { finish(); a.cancel(); }, () => {});
+    },
+  };
+  return ctl;
+}
+
+/* Hero: the whole loop at rest, door open, glucose walking in */
+$('#hero-art').innerHTML = scene('s0', { glu: 7, keys: 3, hero: true });
+(() => {
+  const s = $('#s0');
+  s.setAttribute('data-open', ''); s.setAttribute('data-docked', '');
+  bodyCtl(s).fill(2, { animate: false });
+})();
+
+/* 1. From rice to sugar: eat, digest, absorb */
+(() => {
+  $('#l1-art').innerHTML = gut('g1');
+  const svg = $('#g1'), fx = svg.querySelector('.fx');
+  const btn = $('#l1-go'), label = $('#l1-go-label'), num = $('#l1-num'), st = $('#l1-st'), line = $('#l1-say');
+  const BOWL = [[296, 26], [306, 20], [318, 18], [330, 22], [312, 30], [338, 28]];
+  const BELLY = [[40, 58], [54, 72], [38, 82], [66, 92], [52, 46], [92, 96]];
+  const GUT = [172, 204, 236, 268, 300, 332];
+  let step = 0, running = false, grains = [], hexes = [];
+  const arc = (a, b, c, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; });
+  function reset() {
+    step = 0;
+    fx.innerHTML = ''; grains = []; hexes = [];
+    ['data-eaten', 'data-chyme'].forEach((a) => svg.removeAttribute(a));
+    svg.querySelector('.glu-tag').removeAttribute('data-on');
+    showFlow(svg, 'glu', 2);
+    num.textContent = 85;
+    setStatus(st, ['ok', 'Normal']);
+    label.textContent = 'Makan nasi';
+    say(line, 'Ketuk <b>Makan nasi</b>, lalu ikuti nasinya');
+  }
+  async function eat() {
+    svg.setAttribute('data-eaten', '');
+    grains = BOWL.map(([x, y], i) => {
+      const g = svgEl('g', {}, fx);
+      g.innerHTML = '<use href="#grain"/>';
+      g.style.transform = `translate(${x}px, ${y}px)`;
+      const pts = arc([x, y], [190, -24], [78, 4], 6);
+      const [tx, ty] = BELLY[i];
+      const frames = [...pts.map(([px, py], k) => ({ transform: `translate(${px}px, ${py}px) rotate(${k * 40}deg)`, offset: k / 6 * 0.72 })),
+        { transform: `translate(78px, 24px) rotate(270deg)`, offset: 0.82 },
+        { transform: `translate(${tx}px, ${ty}px) rotate(${300 + i * 25}deg)` }];
+      return { g, p: fly(g, frames, { ms: 1100, delay: i * 80 }) };
+    });
+    await Promise.all(grains.map((x) => x.p));
+    const stomach = svg.querySelector('.stomach');
+    stomach.classList.remove('churn'); stomach.getBoundingClientRect(); stomach.classList.add('churn');
+    svg.setAttribute('data-chyme', '');
+    await wait(800);
+  }
+  async function digest() {
+    await Promise.all(grains.map(({ g }, i) => {
+      const [sx, sy] = BELLY[i];
+      return fly(g, [
+        { transform: `translate(${sx}px, ${sy}px) rotate(0deg)` },
+        { transform: 'translate(126px, 90px) rotate(90deg)', offset: 0.3 },
+        { transform: 'translate(150px, 118px) rotate(180deg)', offset: 0.5 },
+        { transform: `translate(${GUT[i]}px, 131px) rotate(360deg)` },
+      ], { ms: 1200, delay: i * 90 });
+    }));
+    svg.removeAttribute('data-chyme');
+    // Each grain of starch splits into glucose.
+    grains.forEach(({ g }, i) => {
+      g.remove();
+      [[-6, 128], [6, 134]].forEach(([dx, y], k) => {
+        const h = svgEl('g', {}, fx);
+        h.innerHTML = '<use href="#glu"/>';
+        const at = `translate(${GUT[i] + dx}px, ${y}px)`;
+        h.style.transform = at;
+        hexes.push({ h, x: GUT[i] + dx, y });
+        if (!reduced) h.animate([{ transform: `${at} scale(0)`, opacity: 0 }, { transform: `${at} scale(1)`, opacity: 1 }], { duration: 260, delay: k * 60, easing: EASE_OUT, fill: 'backwards' });
+      });
+    });
+    svg.querySelector('.glu-tag').setAttribute('data-on', '');
+    await wait(400);
+  }
+  async function absorb() {
+    let shown = 2;
+    count(num, 85, 135, 1900);
+    await Promise.all(hexes.map(({ h, x, y }, i) => {
+      const cap = CAPS.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
+      setTimeout(() => showFlow(svg, 'glu', Math.min(12, ++shown)), reduced ? 0 : 700 + i * 110);
+      return fly(h, [
+        { transform: `translate(${x}px, ${y}px)`, opacity: 1 },
+        { transform: `translate(${cap}px, 140px)`, opacity: 1, offset: 0.28 },
+        { transform: `translate(${cap}px, 162px)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${cap}px, 206px)`, opacity: 1, offset: 0.78 },
+        { transform: `translate(${cap + 34}px, 214px)`, opacity: 0 },
+      ], { ms: 1100, delay: i * 110 }).then(() => h.remove());
+    }));
+    hexes = [];
+    showFlow(svg, 'glu', 12);
+  }
+  btn.addEventListener('action', async () => {
+    if (running) return;
+    if (step === 3) { reset(); return; }
+    running = true; busy(btn, true);
+    if (step === 0) {
+      say(line, 'Nasi turun ke lambung');
+      await eat();
+      step = 1; label.textContent = 'Cerna';
+      say(line, 'Lambung melumat nasi jadi bubur. Ketuk <b>Cerna</b>');
+    } else if (step === 1) {
+      say(line, 'Bubur nasi masuk ke usus halus');
+      await digest();
+      step = 2; label.textContent = 'Serap';
+      say(line, 'Pati nasi terurai jadi <b class="glu">glukosa</b>. Ketuk <b>Serap</b>');
+    } else {
+      say(line, 'Glukosa menembus usus, masuk ke darah');
+      await absorb();
+      step = 3; label.textContent = 'Ulangi';
+      setStatus(st, ['ok', 'Naik, masih wajar']);
+      svg.querySelector('.glu-tag').removeAttribute('data-on');
+      say(line, 'Gula darah naik ke 135. Wajar habis makan', 'done');
+      markDone('l1');
+    }
+    running = false; busy(btn, false);
+  });
+  reset();
+})();
+
+/* 2. Insulin is the key: send it, the door opens, glucose goes in */
+(() => {
+  $('#l2-art').innerHTML = scene('s2');
+  const svg = $('#s2'), sc = bodyCtl(svg);
+  const btn = $('#l2-go'), label = $('#l2-go-label'), num = $('#l2-num'), st = $('#l2-st'), line = $('#l2-say');
+  const levels = [135, 112, 92];
+  let round = 0, running = false;
+  function reset() {
+    round = 0;
+    sc.fill(0, { animate: false }); sc.fill(4, { animate: false });
+    showFlow(svg, 'glu', 10);
+    num.textContent = levels[0];
+    setStatus(st, ['ok', 'Habis makan']);
+    label.textContent = 'Kirim insulin';
+    $('#l2-go-key').style.display = '';
+    say(line, 'Gula menunggu di luar sel. Ketuk <b class="ins">Kirim insulin</b>');
+  }
+  async function run() {
+    say(line, 'Pankreas melepas insulin ke darah');
+    sc.fire();
+    const key = sc.sendKey();
+    await key.done;
+    say(line, 'Kunci masuk, pintu sel terbuka');
+    await sc.signal();
+    svg.setAttribute('data-open', '');
+    await wait(300);
+    await Promise.all(sc.waiting().map((w, i) => sc.enter(w, { delay: i * 150 })));
+    round++;
+    count(num, levels[round - 1], levels[round], 700);
+    showFlow(svg, 'glu', round === 1 ? 6 : 2);
+    await wait(200);
+    svg.removeAttribute('data-open');
+    sc.dropKey(key.node);
+    if (round === 1) {
+      setStatus(st, ['ok', 'Turun']);
+      sc.fill(2);
+      say(line, 'Gula masuk sel, jadi tenaga. Kirim lagi');
+    } else {
+      setStatus(st, ['ok', 'Normal']);
+      label.textContent = 'Ulangi';
+      $('#l2-go-key').style.display = 'none';
+      say(line, 'Gula darah normal lagi. Ini terjadi tiap habis makan', 'done');
+      markDone('l2');
+    }
+  }
+  btn.addEventListener('action', async () => {
+    if (running) return;
+    if (round >= 2) { reset(); return; }
+    running = true; busy(btn, true);
+    await run();
+    running = false; busy(btn, false);
+  });
+  reset();
+})();
+
+/* 3. When the key jams: insulin resistance or too little insulin */
+(() => {
+  $('#l3-art').innerHTML = scene('s3');
+  const svg = $('#s3'), sc = bodyCtl(svg);
+  const btn = $('#l3-go'), num = $('#l3-num'), st = $('#l3-st'), line = $('#l3-say');
+  const move = gauge($('#l3-gauge'), $('#l3-scale'), {
+    min: 70, max: 180, ticks: [100, 126],
+    stops: [[70, '#3fae6e'], [97, '#3fae6e'], [103, '#f0a83a'], [123, '#f0a83a'], [129, '#e2603d'], [180, '#c62828']],
+  });
+  const result = { normal: 90, macet: 115, kurang: 160 };
+  let mode = 'normal', value = 90, running = false;
+  const seen = new Set();
+  function reset() {
+    svg.dataset.mode = mode;
+    ['data-open', 'data-ajar'].forEach((a) => svg.removeAttribute(a));
+    sc.fill(0, { animate: false }); sc.fill(3, { animate: false });
+    showFlow(svg, 'glu', 4);
+    value = 90; num.textContent = 90; move(90);
+    clearStatus(st);
+    const hint = { normal: 'Ketuk <b class="ins">Kirim insulin</b>, lihat pintunya', macet: 'Lubang kuncinya berkarat. Ketuk <b class="ins">Kirim insulin</b>', kurang: 'Pankreasnya lemah. Ketuk <b class="ins">Kirim insulin</b>' };
+    say(line, seen.size ? hint[mode] : 'Pilih <b>Kunci macet</b>, lalu ketuk <b class="ins">Kirim insulin</b>');
+  }
+  async function run() {
+    const m = mode;
+    sc.fire();
+    if (m === 'normal') {
+      const k = sc.sendKey();
+      await k.done; await sc.signal();
+      svg.setAttribute('data-open', '');
+      await wait(250);
+      await Promise.all(sc.waiting().map((w, i) => sc.enter(w, { delay: i * 150 })));
+      svg.removeAttribute('data-open'); sc.dropKey(k.node);
+      showFlow(svg, 'glu', 3);
+    } else if (m === 'macet') {
+      const k = sc.sendKey();
+      sc.sendKey({ delay: 260, end: [210, 104, 40], fade: true });
+      sc.sendKey({ delay: 520, end: [246, 100, 140], fade: true });
+      await k.done;
+      say(line, 'Kuncinya seret, pankreas kirim lebih banyak');
+      await sc.wiggle(k.node); await sc.signal(true);
+      svg.setAttribute('data-ajar', '');
+      await sc.enter(sc.waiting()[0], { slow: true });
+      svg.removeAttribute('data-ajar'); sc.dropKey(k.node);
+      showFlow(svg, 'glu', 9);
+      await sc.fill(7);
+    } else {
+      sc.sendKey({ end: [60, 70, -90], fade: true, ms: 1200 });
+      say(line, 'Insulin terlalu sedikit, tidak sampai ke sel');
+      await wait(1100);
+      showFlow(svg, 'glu', 14);
+      await sc.fill(10);
+    }
+    count(num, value, result[m], 800); value = result[m]; move(value);
+    setStatus(st, rules.fpg(value));
+    if (m === 'normal') { say(line, 'Kunci pas, gula masuk. Sekarang pilih <b>Kunci macet</b>'); return; }
+    seen.add(m);
+    if (seen.size === 2) { say(line, 'Dua jalan ke diabetes: kunci macet atau insulin kurang', 'done'); markDone('l3'); }
+    else if (m === 'macet') say(line, 'Gula menumpuk: prediabetes. Sekarang pilih <b>Insulin kurang</b>');
+    else say(line, 'Pintu tetap tertutup: diabetes. Sekarang pilih <b>Kunci macet</b>');
+  }
+  btn.addEventListener('action', async () => {
+    if (running) return;
+    if (value !== 90 || svg.querySelectorAll('.wait:not([data-off])').length !== 3) reset();
+    running = true; busy(btn, true);
+    await run();
+    running = false; busy(btn, false);
+  });
+  $('#l3-mode').addEventListener('valuechange', (e) => { if (running) return; mode = e.detail.value; reset(); });
+  reset();
+})();
+
+/* 4. Up and down after a meal: a 2-hour curve per plate */
+(() => {
+  const X = (m) => 40 + m / 120 * 306;
+  const Y = (v) => 182 - (v - 70) * 1.4;
+  const meals = {
+    putih: { pts: [[0, 90], [15, 124], [30, 156], [45, 166], [60, 154], [90, 128], [120, 108]], color: '#e0851a', name: 'Nasi putih', more: '+ teh manis' },
+    merah: { pts: [[0, 90], [15, 102], [30, 116], [45, 124], [60, 122], [90, 110], [120, 98]], color: '#22a061', name: 'Nasi merah', more: '+ sayur + lauk' },
+  };
+  // Value at every minute: cubic Hermite through the points, Catmull-Rom slopes.
+  const sample = (pts) => Array.from({ length: 121 }, (_, m) => {
+    const i = Math.min(pts.length - 2, pts.findIndex((p, k) => k < pts.length - 1 && m <= pts[k + 1][0]));
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const span = p2[0] - p1[0], t = (m - p1[0]) / span;
+    const m1 = (p2[1] - p0[1]) / (p2[0] - p0[0]) * span, m2 = (p3[1] - p1[1]) / (p3[0] - p1[0]) * span;
+    const t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * p1[1] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[1] + (t3 - t2) * m2;
+  });
+  Object.values(meals).forEach((m) => { m.v = sample(m.pts); m.peak = m.v.reduce((a, v, i) => v > m.v[a] ? i : a, 0); });
+  const plate = {
+    putih: `<svg viewBox="0 0 46 38" aria-hidden="true"><ellipse cx="19" cy="25" rx="17" ry="10" fill="#f4efe9" stroke="#d9cfc4"/><ellipse cx="19" cy="24" rx="12" ry="6.5" fill="#fff"/><path d="M9 25C9 15 29 14 30 23C29 28 11 29 9 25Z" fill="#fffdf8" stroke="#e1d6c6"/><path d="M14 21l2 1M20 18l2 1M24 22l2 1M17 24l2 1" stroke="#e1d6c6" stroke-linecap="round"/><path d="M34 9h10l-1.6 25h-6.8Z" fill="#fbf4ea" stroke="#c9b7a4"/><path d="M34.7 15h8.6l-1.1 18.4h-6.4Z" fill="#c9752a" opacity=".85"/><path d="M36 17v14" stroke="#fff" stroke-width="1" opacity=".5"/></svg>`,
+    merah: `<svg viewBox="0 0 46 38" aria-hidden="true"><ellipse cx="22" cy="25" rx="20" ry="11" fill="#f4efe9" stroke="#d9cfc4"/><ellipse cx="22" cy="24" rx="15" ry="7.5" fill="#fff"/><path d="M8 25C8 17 22 16 23 23C22 28 10 29 8 25Z" fill="#b8705e" stroke="#94513f"/><path d="M12 22l2 1M17 20l2 1M15 25l2 1" stroke="#d8988a" stroke-linecap="round"/><path d="M24 18C28 12 34 14 34 19C30 22 26 21 24 18Z" fill="#5f9e5a" stroke="#3f7a3b"/><path d="M27 21C32 17 38 20 36 25C31 26 28 24 27 21Z" fill="#76b06b" stroke="#3f7a3b"/><rect x="21" y="25" width="12" height="6" rx="1.5" fill="#e3bd73" stroke="#b58e45"/><circle cx="24" cy="28" r=".8" fill="#b58e45"/><circle cx="28" cy="27" r=".8" fill="#b58e45"/><circle cx="30.5" cy="29" r=".8" fill="#b58e45"/></svg>`,
+  };
+  const ticksY = [100, 140, 180].map((v) => `<path class="${v === 140 ? 'limit' : 'grid'}" d="M40 ${Y(v)}H346"/><text class="tick" x="34" y="${Y(v) + 3.5}" text-anchor="end">${v}</text>`).join('');
+  const ticksX = [0, 30, 60, 90, 120].map((m) => `<text class="tick" x="${X(m)}" y="197" text-anchor="middle">${m}</text>`).join('');
+  $('#l4-art').innerHTML = `<svg class="chart" id="l4-chart" viewBox="0 14 360 200" role="img" aria-label="Grafik gula darah 2 jam setelah makan">
+    ${ticksY}
+    <text class="limit-t" x="346" y="${Y(140) - 5}" text-anchor="end">batas 140</text>
+    <path d="M40 182H346" stroke="rgba(60,30,20,.16)"/>
+    ${ticksX}
+    <text class="lbl" x="193" y="211" text-anchor="middle">menit setelah makan</text>
+    ${Object.entries(meals).map(([k, m]) => `<g class="curve" data-k="${k}"><path class="area" fill="${m.color}"/><path class="ln" stroke="${m.color}"/>
+      <g class="peak" transform="translate(${X(m.peak)} ${Y(m.v[m.peak])})"><circle r="3.5" fill="${m.color}"/><text y="-8" text-anchor="middle" fill="${m.color}">puncak ${Math.round(m.v[m.peak])}</text></g></g>`).join('')}
+    <circle class="cur" r="5" cx="${X(0)}" cy="${Y(90)}" fill="#fff" stroke="#1c1715" stroke-width="2.5" opacity="0"/>
+  </svg>`;
+  const chart = $('#l4-chart'), cur = chart.querySelector('.cur');
+  const num = $('#l4-num'), unit = $('#l4-unit'), st = $('#l4-st'), line = $('#l4-say');
+  const group = $('#l4-meal');
+  group.innerHTML = Object.entries(meals).map(([k, m]) => `<ui-toggle value="${k}"><button class="meal">${plate[k]}<span class="mt"><b><i class="ln" style="background:${m.color}"></i>${m.name}</b><small>${m.more}</small></span></button></ui-toggle>`).join('');
+  const drawn = new Set();
+  let raf = 0;
+  function draw(k, upto) {
+    const m = meals[k], g = chart.querySelector(`.curve[data-k="${k}"]`);
+    const whole = Math.floor(upto), pts = m.v.slice(0, whole + 1).map((v, i) => [X(i), Y(v)]);
+    if (upto > whole && whole < 120) { const v = m.v[whole] + (m.v[whole + 1] - m.v[whole]) * (upto - whole); pts.push([X(upto), Y(v)]); }
+    const d = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+    g.querySelector('.ln').setAttribute('d', d);
+    g.querySelector('.area').setAttribute('d', `${d}L${pts[pts.length - 1][0].toFixed(1)} 182L${X(0)} 182Z`);
+    const [x, y] = pts[pts.length - 1], v = Math.round(182 - y) / 1.4 + 70;
+    cur.setAttribute('cx', x); cur.setAttribute('cy', y); cur.setAttribute('stroke', m.color); cur.setAttribute('opacity', 1);
+    num.textContent = Math.round(v);
+    unit.textContent = `mg/dL · menit ${Math.round(upto)}`;
+    setStatus(st, v > 140 ? ['warn', 'Di atas 140'] : ['ok', 'Di bawah 140']);
+  }
+  function finish(k) {
+    drawn.add(k);
+    chart.querySelector(`.curve[data-k="${k}"] .peak`).setAttribute('data-on', '');
+    if (drawn.size === 2) { say(line, 'Serat dan lauk bikin gula naik pelan. Teh manis bikin melonjak', 'done'); markDone('l4'); }
+    else if (k === 'putih') say(line, 'Puncaknya lewat 140, lalu turun. Sekarang pilih <b>Nasi merah</b>');
+    else say(line, 'Naik pelan, tetap di bawah 140. Sekarang pilih <b>Nasi putih</b>');
+  }
+  function play(k) {
+    cancelAnimationFrame(raf);
+    chart.querySelectorAll('.curve').forEach((g) => g.toggleAttribute('data-dim', g.dataset.k !== k && drawn.has(g.dataset.k)));
+    chart.querySelector(`.curve[data-k="${k}"] .peak`).removeAttribute('data-on');
+    say(line, 'Lihat gulanya naik, lalu turun lagi');
+    if (reduced) { draw(k, 120); finish(k); return; }
+    const t0 = performance.now(), ms = 2200;
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      draw(k, p * 120);
+      if (p < 1) raf = requestAnimationFrame(tick); else finish(k);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  group.addEventListener('valuechange', (e) => { const k = e.detail.value[0]; if (k) play(k); });
+  say(line, 'Pilih satu piring, lihat gulamu 2 jam ke depan');
+})();
+
+/* 5. Reading the lab sheet: fasting glucose and HbA1c */
+(() => {
+  const rnd = seeded(17);
+  const LENS = [92, 80], R = 60, CELLS = [[70, 56, 20], [112, 64, -15], [62, 104, 10], [108, 108, 25], [88, 84, -5]];
+  const free = [];
+  while (free.length < 24) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (R - 8);
+    const x = LENS[0] + Math.cos(a) * r, y = LENS[1] + Math.sin(a) * r;
+    if (CELLS.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 14) || free.some(([fx, fy]) => Math.hypot(fx - x, fy - y) < 10)) continue;
+    free.push([x, y]);
+  }
+  const RBC = [268, 80], stuck = [];
+  while (stuck.length < 26) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 48;
+    const x = RBC[0] + Math.cos(a) * r, y = RBC[1] + Math.sin(a) * r;
+    if (stuck.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 14)) continue;
+    stuck.push([x, y]);
+  }
+  const slot = ([x, y], s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><g class="slot" data-off><use href="#glu"/></g></g>`;
+  $('#l5-art').innerHTML = `<svg class="scene" id="l5-svg" viewBox="0 0 360 184" role="img" aria-label="Gula bebas di darah dan gula yang menempel di sel darah merah">
+    <defs><clipPath id="l5-lens"><circle cx="${LENS[0]}" cy="${LENS[1]}" r="${R}"/></clipPath></defs>
+    <path d="M136 124L156 144" stroke="#a89791" stroke-width="10" stroke-linecap="round"/><path d="M138 126L154 142" stroke="#c4b5ae" stroke-width="3" stroke-linecap="round"/>
+    <g clip-path="url(#l5-lens)">
+      <rect x="${LENS[0] - R}" y="${LENS[1] - R}" width="${R * 2}" height="${R * 2}" fill="url(#g-plasma)"/>
+      ${CELLS.map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.7)"><use href="#rbc"/></g>`).join('')}
+      <g class="free">${free.map((p) => slot(p, 1.3)).join('')}</g>
+    </g>
+    <circle cx="${LENS[0]}" cy="${LENS[1]}" r="${R + 2}" fill="none" stroke="#d6c9c2" stroke-width="5"/>
+    <circle cx="${LENS[0]}" cy="${LENS[1]}" r="${R - 0.5}" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>
+    <circle cx="${RBC[0]}" cy="${RBC[1]}" r="58" fill="url(#g-rbc-big)"/>
+    <ellipse cx="${RBC[0] - 18}" cy="${RBC[1] - 24}" rx="16" ry="7" fill="#fff" opacity=".12" transform="rotate(-30 ${RBC[0] - 18} ${RBC[1] - 24})"/>
+    <g class="stuck">${stuck.map((p) => slot(p, 1.35)).join('')}</g>
+    <path class="lead" d="M${RBC[0] + 50} 14L${RBC[0] + 40} 38"/><text class="lbl" x="${RBC[0] + 6}" y="10">Sel darah merah</text>
+    <path class="lead" d="M${LENS[0] - 52} 14L${LENS[0] - 42} 34"/><text class="lbl" x="${LENS[0] - 80}" y="10">Setetes darah</text>
+    <text class="lbl strong" x="${LENS[0]}" y="162" text-anchor="middle">Gula puasa</text>
+    <text class="lbl" x="${LENS[0]}" y="175" text-anchor="middle">gula bebas saat ini</text>
+    <text class="lbl strong" x="${RBC[0]}" y="162" text-anchor="middle">HbA1c</text>
+    <text class="lbl" x="${RBC[0]}" y="175" text-anchor="middle">gula menempel, rata-rata 3 bulan</text>
+  </svg>`;
+  const svg = $('#l5-svg');
+  const freeEls = svg.querySelectorAll('.free .slot'), stuckEls = svg.querySelectorAll('.stuck .slot');
+  const val = { fpg: 90, a1c: 5.2 };
+  const fmtA1c = (v) => v.toFixed(1).replace('.', ',') + '%';
+  let step = 0; // 0: move fasting, 1: fasting hit diabetes, 2: HbA1c hit diabetes
+  function render() {
+    const nf = Math.round(3 + (val.fpg - 70) / 130 * 21);
+    const ns = Math.round(2 + (val.a1c - 4) / 6 * 24);
+    freeEls.forEach((el, i) => el.toggleAttribute('data-off', i >= nf));
+    stuckEls.forEach((el, i) => el.toggleAttribute('data-off', i >= ns));
+    const rf = rules.fpg(val.fpg), ra = rules.a1c(val.a1c);
+    $('#l5-fpg-v').textContent = val.fpg;
+    $('#l5-a1c-v').textContent = fmtA1c(val.a1c);
+    setStatus($('#l5-fpg-s'), rf); setStatus($('#l5-a1c-s'), ra);
+    $('#l5-fpg').style.setProperty('--fill', fillFor[rf[0]]);
+    $('#l5-a1c').style.setProperty('--fill', fillFor[ra[0]]);
+    if (step === 0 && val.fpg >= 126) step = 1;
+    if (step === 1 && val.a1c >= 6.5) step = 2;
+    const line = $('#l5-say');
+    if (step === 2) { say(line, 'Angka diabetes perlu dicek ulang dan dibaca dokter', 'done'); markDone('l5'); }
+    else if (step === 1) say(line, val.a1c > 5.2 ? 'Gula makin banyak menempel. Terus geser HbA1c' : '126 ke atas: diabetes. Sekarang geser <b>HbA1c</b>');
+    else if (val.fpg >= 100) say(line, '100 sampai 125: prediabetes. Terus geser');
+    else say(line, 'Geser <b>gula puasa</b> ke kanan, lihat gulanya bertambah');
+  }
+  $('#l5-fpg').addEventListener('valuechange', (e) => { val.fpg = Math.round(e.detail.value); render(); });
+  $('#l5-a1c').addEventListener('valuechange', (e) => { val.a1c = Math.round(e.detail.value * 10) / 10; render(); });
+  render();
+})();
+
+// Stop the blood flow in places that are off screen.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-paused', !e.isIntersecting)));
+document.querySelectorAll('.demo, .hero').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hipertensi · Sehat</title>
+<meta name="description" content="Lihat kenapa tekanan darah tinggi disebut pembunuh diam-diam, lewat lima animasi yang bisa diketuk dan digeser" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#f6f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3c9c3'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23fffdfb'/%3E%3Cpath d='M16 16L9 10' stroke='%23d9463f' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%231c1715'/%3E%3C/svg%3E" />
+<script type="module" src="/vendor/ui-sdk/web.js" data-cfasync="false"></script>
+<style>
+@layer ui-sdk;
+
+:root {
+  --canvas: #f6f1ec;
+  --surface: #ffffff;
+  --stage: #fbf6f3;
+  --line: rgba(60, 30, 20, 0.09);
+  --line-strong: rgba(60, 30, 20, 0.16);
+  --text: #1c1715;
+  --muted: #6e6460;
+  --faint: #a99d97;
+  --blood: #d9463f;
+  --sys: #d9463f;
+  --sys-text: #b8322c;
+  --dia: #3a7bd5;
+  --dia-text: #2563b8;
+  --water: #6aa6dc;
+  --amber: #e0851a;
+  --crit: #8e1b1b;
+  --ok: #14804a;
+  --warn: #b45f04;
+  --bad: #c62828;
+  --ok-bg: #e9f6ee;
+  --bad-bg: #fbe8e8;
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 20, 0.05), 0 8px 24px rgba(60, 30, 20, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; touch-action: manipulation; }
+html, body { margin: 0; }
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1000px 560px at 92% -6%, rgba(217, 70, 63, 0.16), transparent 62%),
+    radial-gradient(820px 480px at -10% 4%, rgba(242, 193, 78, 0.20), transparent 60%),
+    var(--canvas);
+  min-height: 100dvh;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(246, 241, 236, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.brand svg { width: 24px; height: 24px; }
+.where { display: flex; align-items: center; min-width: 0; }
+.crumb { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.crumb::before { content: "/"; margin: 0 8px; color: var(--faint); }
+.progress { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress .ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.progress .ring circle { fill: none; stroke-width: 3; }
+.progress .ring .bg { stroke: rgba(60, 30, 20, 0.12); }
+.progress .ring .fg { stroke: var(--ok); stroke-linecap: round; stroke-dasharray: 44; stroke-dashoffset: calc(44 - 44 * var(--done, 0) / var(--total, 5)); transition: stroke-dashoffset 500ms var(--ease-out); }
+.progress b { color: var(--text); font-weight: 600; }
+
+/* Hero */
+.hero { padding: 40px 16px 48px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "visual" "index"; }
+.hero-text { grid-area: text; }
+.stage-hero { grid-area: visual; }
+.hero .index { grid-area: index; margin: 0; }
+.hero h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; margin: 0; max-width: 15ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--blood); }
+.hero .lede { margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 36ch; }
+.hero .cta { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.stage-hero { position: relative; padding: 20px; border-radius: 22px; isolation: isolate; }
+.stage-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(60, 30, 20, 0.15) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.stage-hero .corner { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-strong); }
+.stage-hero .tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 6px; }
+.stage-hero .tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 6px; }
+.stage-hero .bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 6px; }
+.stage-hero .br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 6px; }
+.hero-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--text); font-weight: 600; }
+.safe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.safe-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.safe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.safe div { background: var(--surface); padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+.safe .k { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.safe .v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.safe .nw { white-space: nowrap; }
+@media (max-width: 359px) { .stage-hero { padding: 14px; } .safe div { padding: 10px; } .safe .v { font-size: 14px; } }
+.safe .x { font-size: 12px; font-weight: 600; color: var(--bad); }
+@media (min-width: 640px) { .safe { grid-template-columns: repeat(4, 1fr); } .safe .v { font-size: 15px; } }
+
+.index { list-style: none; margin: 28px 0 0; padding: 6px; background: rgba(255, 255, 255, 0.55); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 2px; max-width: 440px; }
+.index a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; transition: background-color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .index a:hover { background: rgba(255, 255, 255, 0.95); } }
+.index a:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.index .n { width: 22px; color: var(--faint); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.index .t { font-weight: 550; }
+.index .s { margin-left: auto; color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.index .s svg { width: 16px; height: 16px; }
+.index li[data-done] .n, .index li[data-done] .s { color: var(--ok); }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1fr 1.1fr; grid-template-areas: "text visual" "index visual"; column-gap: 56px; row-gap: 28px; padding: 72px 16px 72px; }
+  .hero-text { align-self: end; }
+  .hero .index { align-self: start; }
+  .stage-hero { align-self: center; }
+  .hero h1 { font-size: 52px; }
+}
+
+/* Lesson bands */
+.demo { border-top: 1px solid var(--line); padding: 48px 0 56px; }
+.demo:nth-of-type(even) { background: rgba(255, 255, 255, 0.35); }
+.demo h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 20px; text-wrap: balance; }
+.demo h2 .sub { color: var(--muted); font-weight: 500; }
+.demo h2 .tick { display: none; width: 22px; height: 22px; color: var(--ok); vertical-align: -4px; margin-left: 4px; }
+.demo[data-done] h2 .tick { display: inline; animation: pop 260ms var(--ease-out); }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .demo { padding: 72px 0 80px; }
+  .demo .wrap { display: grid; grid-template-columns: 320px minmax(0, 680px); column-gap: 64px; justify-content: center; align-items: start; }
+  .demo h2 { font-size: 30px; margin: 0; position: sticky; top: 92px; }
+}
+
+.card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.stage { padding: 6px 2px 0; }
+.say { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 500; min-height: 44px; padding: 12px 2px 2px; border-top: 1px solid var(--line); }
+.say svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--blood); }
+.say[data-kind="done"] svg { color: var(--ok); }
+.say span { animation: rise 220ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.note { margin: 0; color: var(--muted); font-size: 13px; }
+
+b.sys { color: var(--sys-text); }
+b.dia { color: var(--dia-text); }
+b.water { color: var(--dia-text); }
+b.bad { color: var(--bad); }
+b.ok { color: var(--ok); }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .num { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.big .unit { color: var(--muted); font-size: 13px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status:empty::before { display: none; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+
+/* Buttons */
+.btn {
+  appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 8px;
+  font: inherit; font-size: 13px; font-weight: 550; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer; background: var(--surface); color: var(--text); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(60, 30, 20, 0.06);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.btn.primary { background: var(--text); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #faf7f5; }
+  .btn.primary:hover { background: #3a3230; }
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.sys { background: var(--sys); }
+.dot.dia { background: var(--dia); }
+.dot.ok { background: #3fae6e; }
+.dot.warn { background: #e0a030; }
+.dot.bad { background: #e2603d; }
+.dot.crit { background: var(--crit); }
+.dot.wall { border-radius: 2px; background: repeating-linear-gradient(55deg, #c9705f 0 2px, #b65c4c 2px 4px); }
+.dot.water { background: var(--water); box-shadow: inset 0 0 0 1px #3f7fc0; }
+
+/* Segmented control (ui-sdk) */
+[data-slot="segmented-control"] { position: relative; display: inline-flex; isolation: isolate; padding: 3px; gap: 2px; border-radius: 10px; background: #efe9e4; }
+[data-slot="segmented-control-indicator"] {
+  position: absolute; z-index: -1;
+  top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height);
+  border-radius: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(60, 30, 20, 0.1);
+  transition-property: top, left, width, height; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+[data-slot="segmented-control-indicator"]:not([data-visible]) { display: none; }
+[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
+[data-slot="segmented-control-item"] { height: 28px; padding: 0 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--muted); cursor: pointer; user-select: none; transition: color 150ms ease-out; }
+[data-slot="segmented-control-item"][data-checked] { color: var(--text); }
+[data-slot="segmented-control-item"]:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+/* Slider (ui-sdk) */
+ui-slider, [data-slot="slider"] { display: block; width: 100%; }
+[data-slot="slider-control"] { display: flex; align-items: center; height: 28px; touch-action: none; cursor: pointer; }
+[data-slot="slider-track"] { display: block; position: relative; width: 100%; height: 6px; border-radius: 3px; background: #ebe4de; }
+[data-slot="slider-indicator"] { display: block; border-radius: inherit; background: var(--fill, var(--text)); height: 100%; transition: background-color 200ms ease-out; }
+[data-slot="slider-thumb"] { display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.18), 0 2px 6px rgba(60, 30, 20, 0.18); transition: scale 160ms var(--ease-out); }
+[data-slot="slider-thumb"][data-dragging] { scale: 1.1; }
+[data-slot="slider-thumb"]:has(:focus-visible) { outline: 3px solid rgba(0, 0, 0, 0.25); outline-offset: 2px; }
+.ends { display: flex; justify-content: space-between; gap: 8px; margin-top: -10px; font-size: 12px; color: var(--muted); }
+
+/* Vessel cutaway: heart on the left, three wall layers, flowing blood */
+.vessel { display: block; width: 100%; height: auto; overflow: visible; }
+.vessel .p { animation: flow 6.5s linear infinite; transition: opacity 300ms ease-out; }
+@keyframes flow { from { transform: translateX(-30px); } to { transform: translateX(392px); } }
+.vessel .lbl { font-size: 10px; fill: #85766f; }
+.vessel .lead { stroke: #b9aaa3; stroke-width: 0.8; fill: none; }
+.vessel .tag { opacity: 0; transition: opacity 300ms ease-out; }
+.vessel .push path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vessel .push { opacity: 0; transition: opacity 200ms ease-out; }
+.vessel .wave { opacity: 0; }
+.vessel .wall { transition: transform 320ms var(--ease-out); }
+.vessel .heart-a .body { transform-box: fill-box; transform-origin: 50% 12%; transition: transform 260ms var(--ease-out); }
+.vessel[data-pump] .wall.t { transform: translateY(-7px); }
+.vessel[data-pump] .wall.b { transform: translateY(7px); }
+.vessel[data-pump] .push { opacity: 0.95; }
+.vessel[data-pump] .heart-a .body { transform: scale(0.9); }
+.vessel[data-relax] .wall { transition: transform 700ms var(--ease-in-out); }
+.vessel[data-relax] .heart-a .body { transition: transform 600ms var(--ease-in-out); }
+
+/* Ambient heartbeat for the hero and the stiffness lesson */
+.vessel[data-beat] .wall.t .beat { animation: lift-t 1.2s infinite; }
+.vessel[data-beat] .wall.b .beat { animation: lift-b 1.2s infinite; }
+.vessel[data-beat] .heart-a .body { animation: squeeze 1.2s infinite; }
+.vessel[data-beat] .push { animation: push 1.2s infinite; }
+@keyframes lift-t { 0% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 16% { transform: translateY(calc(var(--amp, 5) * -1px)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 62%, 100% { transform: none; } }
+@keyframes lift-b { 0% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 16% { transform: translateY(calc(var(--amp, 5) * 1px)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 62%, 100% { transform: none; } }
+@keyframes squeeze { 0%, 100% { transform: none; } 12% { transform: scale(0.9); } 46% { transform: none; } }
+@keyframes push { 0%, 100% { opacity: 0; } 14% { opacity: 0.95; } 55% { opacity: 0; } }
+[data-paused] .vessel :is(.p, .beat, .body, .push) { animation-play-state: paused; }
+
+/* Stiff, narrow wall */
+#v1 .thick { transform-box: fill-box; transition: transform 200ms var(--ease-out); }
+#v1 .wall.t .thick { transform-origin: 50% 0; transform: scaleY(calc(1 + var(--k, 0) * 0.42)); }
+#v1 .wall.b .thick { transform-origin: 50% 100%; transform: scaleY(calc(1 + var(--k, 0) * 0.42)); }
+.vessel .stiff { fill: #e9dfd0; opacity: calc(var(--k, 0) * 0.85); }
+.vessel .calc, .vessel .strain { opacity: 0; transition: opacity 300ms ease-out; }
+.vessel[data-calc] .calc, .vessel[data-calc] .tag.kaku { opacity: 1; }
+.vessel[data-strain] .strain { opacity: 1; }
+
+/* Salt pulls water in: the wall moves out with the volume */
+#v2 .wall.t { transform: translateY(calc(var(--v, 0) * -3px)); transition: transform 600ms var(--ease-out); }
+#v2 .wall.b { transform: translateY(calc(var(--v, 0) * 3px)); transition: transform 600ms var(--ease-out); }
+#v2 .drop { transition: opacity 500ms ease-out; }
+#v2 .drop[data-used] { opacity: 0; transition-duration: 0ms; }
+#v2 .tissue { fill: #f8e6de; }
+#v2 .cell { fill: #f3d9ce; stroke: #e8c5b8; stroke-width: 0.8; }
+.salt { display: flex; flex-direction: column; gap: 6px; }
+.salt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); }
+.salt-head b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.cells { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.cells i { height: 10px; border-radius: 3px; background: #ebe4de; transition: background-color 200ms ease-out; }
+.cells i[data-on] { background: var(--text); }
+.cells i[data-over] { background: var(--bad); }
+.cells .limit { position: absolute; left: calc(50% - 1px); top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--text); opacity: 0.55; }
+.scale { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scale span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.scale span.goal-l { color: var(--text); font-weight: 600; }
+
+/* Readout under the pump: dial plus the two numbers */
+.readout { display: flex; align-items: center; gap: 16px; }
+.dial { width: 116px; flex: none; }
+.dial svg { display: block; width: 100%; height: auto; }
+.dial .needle { transform-box: view-box; transform-origin: 60px 60px; transition: transform 420ms var(--ease-out); }
+.dial .mk { transform-box: view-box; transform-origin: 60px 60px; opacity: 0; transition: opacity 200ms ease-out; }
+.dial .mk[data-on] { opacity: 1; }
+.dial .mk.sys path { fill: var(--sys); }
+.dial .mk.dia path { fill: var(--dia); }
+.dial .dnum { font-size: 8px; font-weight: 600; fill: #5b504c; font-variant-numeric: tabular-nums; }
+.dial .dunit { font-size: 7.5px; fill: #85766f; }
+.nums { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+@media (min-width: 900px) { .readout { gap: 28px; } .dial { width: 156px; } .nums { max-width: 340px; } }
+.nrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; }
+.nrow + .nrow { border-top: 1px solid var(--line); }
+.nrow .nk { display: flex; flex-direction: column; line-height: 1.3; }
+.nrow .nk b { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.nrow .nk span { font-size: 12px; color: var(--muted); }
+.nrow .num { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: var(--faint); transition: color 200ms ease-out; }
+.nrow.sys[data-on] .num { color: var(--sys-text); }
+.nrow.dia[data-on] .num { color: var(--dia-text); }
+
+/* Body figure: organs that pay the price */
+.fig { display: block; width: 100%; height: auto; }
+.fig .skin { fill: #f5e1d6; stroke: #dfc1b1; stroke-width: 1.2; }
+.fig .lung { fill: #f0cbc3; opacity: 0.55; }
+.fig .lead { stroke: #b9aaa3; stroke-width: 0.8; fill: none; }
+.fig .name { font-size: 11px; font-weight: 600; fill: var(--text); }
+.fig .st { font-size: 10px; font-weight: 600; transition: fill 300ms ease-out; }
+.fig .st.ok { fill: var(--ok); }
+.fig .st.bad { fill: var(--bad); }
+.fig .ring { fill: none; stroke: #fff; stroke-width: 3; }
+.fig .ring2 { fill: none; stroke: rgba(60, 30, 20, 0.18); stroke-width: 1; }
+.fig .bleed { transform-box: fill-box; transform-origin: center; transform: scale(0.2); opacity: 0; transition: transform 700ms var(--ease-out), opacity 400ms ease-out; }
+.fig[data-brain] .bleed { transform: none; opacity: 0.92; }
+.fig .art { transition: stroke-width 600ms ease-out; }
+.fig[data-eye] .art { stroke-width: 0.6; }
+.fig .eye-dmg, .fig .scar { opacity: 0; transition: opacity 500ms ease-out; }
+.fig[data-eye] .eye-dmg, .fig[data-kidney] .scar { opacity: 1; }
+.fig .lv-wall, .fig .lv-cav, .fig .kid-one, .fig .mini { transform-box: fill-box; transform-origin: center; transition: transform 700ms var(--ease-out); }
+.fig[data-heart] .lv-wall { transform: scale(1.16); }
+.fig[data-heart] .lv-cav { transform: scale(0.5); }
+.fig[data-heart] .mini { transform: scale(1.1); }
+.fig .kid { fill: #a8574a; stroke: #86413a; stroke-width: 1; transition: fill 700ms ease-out; }
+.fig[data-kidney] .kid { fill: #c7a095; }
+.fig[data-kidney] .kid-one { transform: scale(0.86); }
+
+/* Digital tensimeter */
+.device { display: block; width: 100%; height: auto; }
+.device .on { fill: #252a24; }
+.device .off { fill: rgba(37, 42, 36, 0.035); }
+.device .lcd-t { font-size: 10px; font-weight: 700; fill: #252a24; letter-spacing: 0.04em; }
+.device .lcd-u { font-size: 7.5px; fill: #4a5047; }
+.device .ptr { transition: transform 220ms var(--ease-out); }
+.lab .sliders { display: flex; flex-direction: column; gap: 10px; }
+.lab .shead { display: flex; align-items: center; gap: 8px; }
+.lab .name { font-weight: 600; }
+.lab .what { color: var(--muted); font-size: 13px; }
+.lab .val { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+.lab .shead .status { min-width: 104px; justify-content: flex-end; }
+
+/* Summary */
+.wrapup { border-top: 1px solid var(--line); padding: 56px 0 64px; }
+.wrapup h2 { margin: 0 0 20px; font-size: 26px; letter-spacing: -0.02em; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.points li { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.points svg { width: 22px; height: 22px; color: var(--blood); }
+.points b { font-size: 15px; }
+.points span { color: var(--muted); }
+@media (min-width: 900px) { .points { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.end { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot { color: var(--muted); font-size: 12px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vessel .p { animation-play-state: paused; }
+  .vessel[data-beat] :is(.beat, .body, .push) { animation: none; }
+  .vessel[data-beat] .push { opacity: 0.8; }
+  .vessel .wall, .vessel .heart-a .body, .vessel .push, #v1 .thick, #v2 .wall.t, #v2 .wall.b, #v2 .drop { transition: none; }
+  .dial .needle, .device .ptr, .progress .ring .fg, [data-slot="segmented-control-indicator"] { transition: none; }
+  .fig :is(.bleed, .art, .eye-dmg, .scar, .lv-wall, .lv-cav, .kid-one, .mini, .kid) { transition: none; }
+  .say span, .demo[data-done] h2 .tick { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="g-stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="5" fill="#c9705f"/><rect width="2" height="5" fill="#b65c4c"/></pattern>
+    <linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2420"/><stop offset="0.5" stop-color="#c8443b"/><stop offset="1" stop-color="#9e2420"/></linearGradient>
+    <radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#c0453d"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+    <linearGradient id="g-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#ffd9d3" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="g-fundus" cx="0.58" cy="0.46" r="0.62"><stop offset="0" stop-color="#f0a77c"/><stop offset="0.7" stop-color="#d9774f"/><stop offset="1" stop-color="#b65638"/></radialGradient>
+    <linearGradient id="g-hfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="0.42" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="where">
+    <a class="brand" href="/" aria-label="Sehat, semua topik">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3c9c3"/><circle cx="16" cy="16" r="10.5" fill="#d9463f"/><path d="M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z" fill="#f2c14e"/><circle cx="12" cy="19" r="1.8" fill="#ffd08a"/><circle cx="19.5" cy="20.5" r="1.4" fill="#8be3b0"/></svg>
+      Sehat
+    </a>
+      <span class="crumb">Hipertensi</span>
+    </div>
+    <span class="progress" id="progress" style="--done:0">
+      <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
+      <span><b id="done-count">0</b>/<span id="total-count">5</span> selesai</span>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>Lihat kenapa tekanan darah tinggi disebut <em>pembunuh diam-diam</em></h1>
+      <p class="lede">Lima animasi kecil yang bisa kamu ketuk dan geser sendiri</p>
+      <div class="cta" id="cta"></div>
+    </div>
+    <ol class="index" id="index"></ol>
+    <div class="stage-hero">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="hero-card">
+        <div class="stage" id="hero-art"></div>
+        <div class="legend">
+          <span><i class="dot sys"></i><b>Sistolik</b> angka atas</span>
+          <span><i class="dot dia"></i><b>Diastolik</b> angka bawah</span>
+          <span><i class="dot wall"></i><b>Dinding</b> pembuluh</span>
+        </div>
+        <div class="safe-head"><h2>Batas tensi</h2><span class="note">mmHg</span></div>
+        <div class="safe">
+          <div><span class="k"><i class="dot ok"></i>Normal</span><span class="v">&lt; 120/<wbr>80</span></div>
+          <div><span class="k"><i class="dot warn"></i>Normal tinggi</span><span class="v"><span class="nw">130–139/</span><span class="nw">85–89</span></span></div>
+          <div><span class="k"><i class="dot bad"></i>Hipertensi</span><span class="v">≥ 140/<wbr>90</span></div>
+          <div><span class="k"><i class="dot crit"></i>Krisis</span><span class="v">≥ 180/<wbr>120</span><span class="x">Segera ke IGD</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l0">
+    <div class="wrap">
+      <h2>Arti 120/80 <span class="sub">ketuk pompa lalu istirahat</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l0-art"></div>
+          <div class="readout">
+            <div class="dial" id="l0-dial"></div>
+            <div class="nums">
+              <div class="nrow sys" id="l0-sys-row"><span class="nk"><b><i class="dot sys"></i>Sistolik</b><span>angka atas</span></span><span class="num" id="l0-sys">?</span></div>
+              <div class="nrow dia" id="l0-dia-row"><span class="nk"><b><i class="dot dia"></i>Diastolik</b><span>angka bawah</span></span><span class="num" id="l0-dia">?</span></div>
+            </div>
+          </div>
+          <div class="spread">
+            <ui-button id="l0-go"><button class="btn primary"><span id="l0-go-label">Pompa</span></button></ui-button>
+            <span class="status" id="l0-st"></span>
+          </div>
+          <p class="say" id="l0-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l1">
+    <div class="wrap">
+      <h2>Pipa menyempit dan kaku <span class="sub">geser pipanya jadi kaku</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l1-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l1-num">116/76</span><span class="unit">mmHg</span></div>
+            <span class="status" id="l1-st"></span>
+          </div>
+          <ui-slider default-value="0" min="0" max="100" step="1" id="l1-sl" style="--fill: var(--ok)">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Kaku dan sempit"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+          <div class="ends"><span>Lentur</span><span>Kaku dan sempit</span></div>
+          <p class="say" id="l1-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l2">
+    <div class="wrap">
+      <h2>Garam menahan air <span class="sub">tambah garam dan lihat airnya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l2-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l2-num">116/76</span><span class="unit">mmHg</span></div>
+            <span class="status" id="l2-st"></span>
+          </div>
+          <div class="salt">
+            <div class="salt-head"><span>Garam hari ini</span><b id="l2-salt">0 sdt</b></div>
+            <div class="cells" id="l2-cells"><i></i><i></i><i></i><i></i><span class="limit"></span></div>
+            <div class="scale"><span class="goal-l" style="left:50%">batas 1 sdt</span></div>
+          </div>
+          <div class="row">
+            <ui-button id="l2-add"><button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10l-1-11H8Z"/><path d="M8 10c0-3.3 1.8-6 4-6s4 2.7 4 6"/><path d="M11 7h.01M13 7h.01"/></svg>Tambah garam</button></ui-button>
+            <ui-button id="l2-cut"><button class="btn">Kurangi</button></ui-button>
+          </div>
+          <p class="say" id="l2-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l3">
+    <div class="wrap">
+      <h2>Diam-diam merusak <span class="sub">geser tahun dan lihat organnya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l3-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l3-years">0</span><span class="unit">tahun</span></div>
+            <span class="status" id="l3-st"></span>
+          </div>
+          <ui-slider default-value="0" min="0" max="20" step="1" id="l3-sl" style="--fill: var(--text)">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Tahun"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+          <div class="spread">
+            <span class="note">Tensi 160/100</span>
+            <ui-segmented-control aria-label="Tensi tinggi" default-value="dibiarkan" id="l3-mode">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="dibiarkan">Dibiarkan</ui-segmented-control-item>
+              <ui-segmented-control-item value="diobati">Diobati</ui-segmented-control-item>
+            </ui-segmented-control>
+          </div>
+          <p class="say" id="l3-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo lab" id="l4">
+    <div class="wrap">
+      <h2>Baca tensimeter <span class="sub">geser angka atas dan bawah</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l4-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l4-num">118/76</span><span class="unit">mmHg</span></div>
+            <span class="status" id="l4-st"></span>
+          </div>
+          <div class="sliders">
+            <div class="srow">
+              <div class="shead"><span class="dot sys"></span><span class="name">Sistolik</span><span class="what">atas</span><span class="val" id="l4-sys-v"></span><span class="status" id="l4-sys-s"></span></div>
+              <ui-slider default-value="118" min="80" max="200" step="1" id="l4-sys">
+                <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Sistolik"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+              </ui-slider>
+            </div>
+            <div class="srow">
+              <div class="shead"><span class="dot dia"></span><span class="name">Diastolik</span><span class="what">bawah</span><span class="val" id="l4-dia-v"></span><span class="status" id="l4-dia-s"></span></div>
+              <ui-slider default-value="76" min="50" max="130" step="1" id="l4-dia">
+                <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Diastolik"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+              </ui-slider>
+            </div>
+          </div>
+          <p class="say" id="l4-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrapup">
+    <div class="wrap">
+      <h2>Ringkasnya</h2>
+      <ul class="points" id="points"></ul>
+      <div class="end">
+        <p class="foot">Angka perkiraan untuk belajar. Bukan pengganti dokter.</p>
+        <a class="btn" href="#top">Kembali ke atas</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script data-cfasync="false">
+const I = {
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 2v5"/><path d="M6 12l3-4 4-1 3 4 3 1"/>',
+  salt: '<path d="M7 21h10l-1-11H8Z"/><path d="M8 10c0-3.3 1.8-6 4-6s4 2.7 4 6"/><path d="M11 7h.01M13 7h.01"/>',
+  steth: '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  circleCheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  tap: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  silent: '<path d="M2 12h4l2-5 4 10 2-5h8"/>',
+};
+const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+
+const lessons = [['l0', 'Arti 120/80'], ['l1', 'Pipa menyempit dan kaku'], ['l2', 'Garam menahan air'], ['l3', 'Diam-diam merusak'], ['l4', 'Baca tensimeter']];
+$('#total-count').textContent = lessons.length;
+$('#progress').style.setProperty('--total', lessons.length);
+$('#cta').innerHTML = `<a class="btn primary" href="#l0">Mulai ${icon('arrowDown')}</a>`;
+$('#index').innerHTML = lessons.map(([id, t], i) => `<li data-id="${id}"><a href="#${id}"><span class="n">0${i + 1}</span><span class="t">${t}</span><span class="s"></span></a></li>`).join('');
+document.querySelectorAll('.tick-slot').forEach((el) => { el.outerHTML = icon('circleCheck', 'tick'); });
+$('#points').innerHTML = [
+  ['silent', 'Sering tanpa gejala', 'Tensi tinggi jarang terasa. Ukur rutin, minimal setahun sekali'],
+  ['salt', 'Kurangi garam dan bergerak', 'Garam paling banyak 1 sendok teh sehari. Jalan cepat 30 menit, 5 hari seminggu'],
+  ['steth', 'Tinggi berulang perlu dokter', 'Hasil 140/90 ke atas di beberapa kali ukur berarti periksa ke dokter'],
+].map(([ic, t, d]) => `<li>${icon(ic)}<b>${t}</b><span>${d}</span></li>`).join('');
+
+const done = new Set();
+function markDone(id) {
+  if (done.has(id)) return;
+  done.add(id);
+  $('#' + id).toggleAttribute('data-done', true);
+  const li = $(`#index li[data-id="${id}"]`);
+  li.toggleAttribute('data-done', true);
+  li.querySelector('.s').innerHTML = `${icon('check')}Selesai`;
+  $('#done-count').textContent = done.size;
+  $('#progress').style.setProperty('--done', done.size);
+}
+
+// Blood pressure categories. The higher category of the two numbers wins.
+const bpCats = [['ok', 'Normal'], ['warn', 'Normal tinggi'], ['bad', 'Hipertensi'], ['bad', 'Krisis']];
+const sysCat = (s) => s >= 180 ? 3 : s >= 140 ? 2 : s >= 130 ? 1 : 0;
+const diaCat = (d) => d >= 120 ? 3 : d >= 90 ? 2 : d >= 85 ? 1 : 0;
+const bpIndex = (s, d) => Math.max(sysCat(s), diaCat(d));
+const bp = (s, d) => bpCats[bpIndex(s, d)];
+const fillFor = { ok: 'var(--ok)', warn: 'var(--amber)', bad: 'var(--bad)' };
+const setStatus = (el, [k, label]) => { el.className = 'status ' + k; el.textContent = label; };
+function say(el, html, kind = 'tap') {
+  if (el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.dataset.kind = kind;
+  el.innerHTML = `${icon(kind === 'done' ? 'circleCheck' : 'tap')}<span>${html}</span>`;
+}
+
+// Eased number tween; jumps straight to the end when motion is reduced.
+function tween(ms, fn, then) {
+  if (reduced || ms <= 0) { fn(1); if (then) then(); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms);
+    fn(1 - Math.pow(1 - k, 3));
+    if (k < 1) requestAnimationFrame(step); else if (then) then();
+  };
+  requestAnimationFrame(step);
+}
+const later = (ms, fn) => setTimeout(fn, reduced ? 0 : ms);
+
+// Seeded positions so every load looks the same.
+const shapes = {
+  rbc: '<ellipse rx="7.5" ry="5" fill="url(#g-rbc)"/>',
+  plt: '<circle r="1.3" fill="#f0a3a0"/>',
+  w: '<path d="M0-4.6C2-1.8 3.2 0 3.2 1.5A3.2 3.2 0 0 1-3.2 1.5C-3.2 0-2-1.8 0-4.6Z" fill="#8cbde8" stroke="#3f7fc0" stroke-width=".7"/><circle cx="-1" cy="1.3" r=".8" fill="#fff" opacity=".8"/>',
+  salt: '<g transform="rotate(18)"><rect x="-3.4" y="-3.4" width="6.8" height="6.8" rx=".9" fill="#fbfaf7" stroke="#b5aaa0" stroke-width=".7"/><path d="M-2.1-1.7h2.6" stroke="#fff" stroke-width="1" stroke-linecap="round"/></g>',
+};
+function particles(kinds, y0, span, seed = 3) {
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [];
+  kinds.forEach(([kind, n]) => {
+    for (let i = 0; i < n; i++) {
+      const cy = y0 + rnd() * span;
+      const delay = -(rnd() * 6.5).toFixed(2);
+      out.push(`<g class="p ${kind}" style="animation-delay:${delay}s"><g transform="translate(0 ${cy.toFixed(1)})">${shapes[kind]}</g></g>`);
+    }
+  });
+  return out.join('');
+}
+// A particle that joins the flow at x right now.
+function flowNode(kind, x, y) {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'p ' + kind);
+  g.style.animationDelay = `${(-(clamp(x, -30, 392) + 30) / 422 * 6.5).toFixed(2)}s`;
+  g.innerHTML = `<g transform="translate(0 ${y.toFixed(1)})">${shapes[kind]}</g>`;
+  return g;
+}
+
+// One wall in cutaway: outer layer, striped muscle, thin pale lining. 't' starts at its outer edge, 'b' at its lining.
+function wallLayers(side, y) {
+  const L = [[16, '#ecc3b4'], [15, 'url(#g-stripe)'], [4, '#f7ddd5']];
+  let out = '', cy = y;
+  for (const [h, fill] of side === 't' ? L : [...L].reverse()) { out += `<rect x="0" y="${cy}" width="360" height="${h}" fill="${fill}"/>`; cy += h; }
+  return out;
+}
+
+// Textbook front view of the heart: great vessels on top, coronary fat in the grooves.
+function heartArt(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="heart-a">
+    <path d="M24 42V8" stroke="#7680b0" stroke-width="12" stroke-linecap="round"/>
+    <path d="M50 42C50 18 58 8 70 8C82 8 90 16 92 30" fill="none" stroke="#b4483f" stroke-width="13" stroke-linecap="round"/>
+    <path d="M61 10V1M71 8V-1M81 12V4" stroke="#b4483f" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M40 46C38 32 44 22 56 20" fill="none" stroke="#7d86b8" stroke-width="12" stroke-linecap="round"/>
+    <g class="body">
+      <path d="M10 52C3 48 3 40 11 38C17 37 22 42 22 48Z" fill="#c76459" stroke="#9e3f37" stroke-width="1"/>
+      <path d="M14 46C4 58 2 80 10 98C18 114 40 124 66 126C78 114 92 94 94 72C96 54 88 42 74 38C62 35 48 38 40 42C32 40 22 41 14 46Z" fill="#c4594f" stroke="#9e3f37" stroke-width="1.2"/>
+      <path d="M14 50C8 64 8 84 16 100C26 114 44 122 62 124C58 100 52 76 48 50C36 46 24 46 14 50Z" fill="#d06a5f"/>
+      <path d="M12 52C28 46 52 44 82 40" fill="none" stroke="#efc35c" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+      <path d="M48 50C52 74 58 98 64 122" fill="none" stroke="#e9bc55" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M48 50C52 74 58 98 64 122" fill="none" stroke="#a3302a" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M51 70C60 74 70 74 80 69M55 92C63 96 71 95 78 89" fill="none" stroke="#a3302a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+      <ellipse cx="28" cy="72" rx="8" ry="16" fill="#fff" opacity=".13"/>
+    </g>
+  </g></g>`;
+}
+
+// Artery leaving the heart: walls 28 to 63 and 117 to 152, blood between.
+const defaultLabels = `
+  <path class="lead" d="M184 17V36"/><text class="lbl" x="146" y="12">Dinding pembuluh</text>
+  <path class="lead" d="M326 172V100"/><text class="lbl" x="304" y="184">Darah</text>
+  <path class="lead" d="M40 128V170"/><text class="lbl" x="18" y="184">Jantung</text>`;
+function vessel(id, { beat = false, extraT = '', extraB = '', labels = defaultLabels, amp = 5 } = {}) {
+  const arrows = [150, 210, 270, 330].map((x) => `<path d="M${x - 5} 82l5-5 5 5"/><path d="M${x - 5} 98l5 5 5-5"/>`).join('');
+  return `<svg class="vessel" id="${id}" viewBox="0 0 360 190" ${beat ? 'data-beat' : ''} style="--amp:${amp}" role="img" aria-label="Jantung memompa darah ke pembuluh">
+    <defs><clipPath id="${id}-c"><rect x="0" y="40" width="360" height="100"/></clipPath></defs>
+    <rect x="0" y="40" width="360" height="100" fill="url(#g-lumen)"/>
+    <g clip-path="url(#${id}-c)"><g class="flowg">${particles([['rbc', 12], ['plt', 7]], 68, 44)}</g><rect class="wave" x="-70" y="40" width="70" height="100" fill="url(#g-wave)"/></g>
+    <g class="push">${arrows}</g>
+    <g class="wall t"><g class="beat"><g class="thick">${wallLayers('t', 28)}${extraT}</g></g></g>
+    <g class="wall b"><g class="beat"><g class="thick">${wallLayers('b', 117)}${extraB}</g></g></g>
+    <rect x="0" y="16" width="132" height="148" fill="url(#g-hfade)"/>
+    ${heartArt(1, 24, 0.86)}
+    ${labels}
+  </svg>`;
+}
+
+/* Hero */
+$('#hero-art').innerHTML = vessel('h0', {
+  beat: true, amp: 4,
+  labels: `${defaultLabels}<path class="lead" d="M232 172V104"/><text class="lbl" x="196" y="184">Tekanan</text>`,
+});
+
+/* 0. What 120/80 means: pump for the top number, rest for the bottom number */
+const dialDeg = (p) => 135 + clamp(p, 0, 300) / 300 * 270;
+function dialSvg() {
+  const pt = (p, r) => { const a = dialDeg(p) * Math.PI / 180; return [(60 + r * Math.cos(a)).toFixed(2), (60 + r * Math.sin(a)).toFixed(2)]; };
+  const arc = (p0, p1, r) => { const [x0, y0] = pt(p0, r), [x1, y1] = pt(p1, r); return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  let ticks = '';
+  for (let p = 0; p <= 300; p += 10) {
+    const major = p % 60 === 0;
+    const [x0, y0] = pt(p, 45.5), [x1, y1] = pt(p, major ? 39.5 : p % 20 === 0 ? 42 : 43.5);
+    ticks += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#5b504c" stroke-width="${major ? 1.4 : 0.8}"/>`;
+  }
+  const nums = [0, 60, 120, 180, 240, 300].map((p) => { const [x, y] = pt(p, 31); return `<text x="${x}" y="${y}" dy="3" text-anchor="middle">${p}</text>`; }).join('');
+  const zones = [[0, 130, '#3fae6e'], [130, 140, '#e0a030'], [140, 180, '#e2603d'], [180, 300, '#b71c1c']].map(([a, b, c]) => `<path d="${arc(a, b, 49)}" stroke="${c}" stroke-width="3" fill="none"/>`).join('');
+  const mk = (cls, p) => `<g class="mk ${cls}" id="l0-mk-${cls}" style="transform: rotate(${dialDeg(p)}deg)"><path d="M109.5 60l7-4.4v8.8z"/></g>`;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Jarum pengukur tekanan">
+    <circle cx="60" cy="60" r="59.5" fill="#ddd4cd"/><circle cx="60" cy="60" r="56.5" fill="#c9bfb7"/><circle cx="60" cy="60" r="53.5" fill="#fffdfb"/>
+    ${zones}${ticks}<g class="dnum">${nums}</g>
+    <text x="60" y="86" text-anchor="middle" class="dunit">mmHg</text>
+    ${mk('sys', 120)}${mk('dia', 80)}
+    <g class="needle"><path d="M47 58L104 59.4V60.6L47 62Z" fill="#2b2523"/><path d="M88 59L104 59.4V60.6L88 61Z" fill="#c62828"/></g>
+    <circle cx="60" cy="60" r="5" fill="#3b3330"/><circle cx="60" cy="60" r="1.6" fill="#8d817b"/>
+  </svg>`;
+}
+(() => {
+  $('#l0-art').innerHTML = vessel('v0');
+  $('#l0-dial').innerHTML = dialSvg();
+  const art = $('#v0'), needle = $('#l0-dial .needle'), wave = art.querySelector('.wave');
+  const sysEl = $('#l0-sys'), diaEl = $('#l0-dia');
+  let step = 0, busy = false, live = 80;
+  const setNeedle = (p, slow) => {
+    needle.style.transition = slow ? 'transform 700ms var(--ease-in-out)' : '';
+    needle.style.transform = `rotate(${dialDeg(p)}deg)`;
+  };
+  setNeedle(80);
+  function pump(ms = 420) {
+    art.removeAttribute('data-relax');
+    art.setAttribute('data-pump', '');
+    if (!reduced) wave.animate([{ transform: 'translateX(80px)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'translateX(440px)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    setNeedle(120);
+    const from = live;
+    tween(ms, (k) => { live = Math.round(from + (120 - from) * k); if (step === 0 || step === 2) sysEl.textContent = live; });
+  }
+  function relax(ms = 700) {
+    art.removeAttribute('data-pump');
+    art.setAttribute('data-relax', '');
+    setNeedle(80, true);
+    const from = live;
+    tween(ms, (k) => { live = Math.round(from + (80 - from) * k); if (step === 1 || step === 2) diaEl.textContent = live; });
+  }
+  const line = $('#l0-say'), label = $('#l0-go-label');
+  function render() {
+    if (step === 0) say(line, 'Ketuk <b>Pompa</b>, jantung meremas darah keluar');
+    else if (step === 1) say(line, 'Dinding meregang, tekanan puncak <b class="sys">120</b>. Itu angka atas. Ketuk <b>Istirahat</b>');
+    else say(line, 'Di antara detak tinggal <b class="dia">80</b>, angka bawah. Ditulis 120/80', 'done');
+  }
+  $('#l0-go').addEventListener('action', () => {
+    if (busy) return;
+    busy = true;
+    if (step === 0) {
+      $('#l0-sys-row').setAttribute('data-on', '');
+      pump();
+      later(440, () => {
+        $('#l0-mk-sys').setAttribute('data-on', '');
+        setStatus($('#l0-st'), ['ok', 'Saat memompa']);
+        step = 1; label.textContent = 'Istirahat'; render(); busy = false;
+      });
+    } else if (step === 1) {
+      $('#l0-dia-row').setAttribute('data-on', '');
+      relax();
+      later(720, () => {
+        $('#l0-mk-dia').setAttribute('data-on', '');
+        setStatus($('#l0-st'), ['ok', 'Normal']);
+        step = 2; label.textContent = 'Detak lagi'; render(); markDone('l0'); busy = false;
+      });
+    } else {
+      pump(380);
+      later(420, () => relax(650));
+      later(1100, () => { busy = false; });
+    }
+  });
+  render();
+})();
+
+/* 1. Stiff, narrow pipe: same pump, higher pressure */
+(() => {
+  const specks = (y, xs) => xs.map(([x, dy], i) => `<path d="M0 0l3.2-1.4 2.4 2-0.8 3.2-3.4.4Z" transform="translate(${x} ${y + dy}) rotate(${i * 47})" fill="#f6f1e8" stroke="#c9bca9" stroke-width=".6"/>`).join('');
+  const zig = (y, dir, xs) => xs.map((x) => `<path d="M${x} ${y}l3 ${-3 * dir} 3 ${3 * dir} 3 ${-3 * dir} 3 ${3 * dir} 3 ${-3 * dir}"/>`).join('');
+  const extraT = `<rect class="stiff" x="0" y="44" width="360" height="15"/><g class="calc">${specks(46, [[124, 2], [158, 7], [196, 3], [232, 8], [268, 2], [306, 6], [338, 3]])}</g>
+    <g class="strain" fill="none" stroke="#c62828" stroke-width="1.2" stroke-linejoin="round">${zig(62, 1, [150, 226, 300])}</g>`;
+  const extraB = `<rect class="stiff" x="0" y="121" width="360" height="15"/><g class="calc">${specks(122, [[140, 6], [178, 2], [214, 8], [252, 3], [290, 7], [330, 2]])}</g>
+    <g class="strain" fill="none" stroke="#c62828" stroke-width="1.2" stroke-linejoin="round">${zig(118, -1, [180, 262])}</g>`;
+  const labels = `${defaultLabels}<g class="tag kaku"><path class="lead" d="M300 17V48"/><text class="lbl" x="274" y="12">Dinding kaku</text></g>`;
+  $('#l1-art').innerHTML = vessel('v1', { beat: true, extraT, extraB, labels });
+  const art = $('#v1'), line = $('#l1-say');
+  let finished = false;
+  function render(v) {
+    const k = v / 100;
+    art.style.setProperty('--k', k.toFixed(3));
+    art.style.setProperty('--amp', (5.5 * (1 - k) + 0.5).toFixed(2));
+    art.toggleAttribute('data-calc', k >= 0.5);
+    art.toggleAttribute('data-strain', k >= 0.65);
+    const s = Math.round(116 + 54 * k), d = Math.round(76 + 20 * k);
+    $('#l1-num').textContent = `${s}/${d}`;
+    const cat = bp(s, d);
+    setStatus($('#l1-st'), cat);
+    $('#l1-sl').style.setProperty('--fill', fillFor[cat[0]]);
+    if (k >= 0.9) { finished = true; say(line, 'Pompa sama kuat, tapi pipa kaku dan sempit bikin tekanan tinggi', 'done'); markDone('l1'); }
+    else if (finished) say(line, 'Makin lentur pembuluhnya, makin rendah tekanannya', 'done');
+    else if (k === 0) say(line, 'Pembuluh lentur ikut mengembang tiap detak. Geser ke kanan');
+    else if (k < 0.5) say(line, 'Dinding menebal, lubangnya menyempit. Terus geser');
+    else say(line, 'Dinding kaku tidak bisa meredam. Tekanan naik. Terus');
+  }
+  $('#l1-sl').addEventListener('valuechange', (e) => render(e.detail.value));
+  render(0);
+})();
+
+/* 2. Salt holds water: each pinch pulls water from the tissue into the blood */
+(() => {
+  const drops = [[96, 26], [140, 18], [186, 28], [232, 18], [278, 27], [326, 19], [44, 196], [92, 188], [140, 198], [190, 188], [238, 197], [286, 187]];
+  const cells = [[18, 6, 40, 26], [64, 4, 48, 30], [118, 8, 40, 26], [162, 3, 50, 32], [218, 6, 42, 28], [266, 2, 48, 32], [318, 6, 40, 28],
+    [6, 180, 46, 28], [58, 184, 44, 26], [108, 178, 50, 30], [164, 182, 42, 28], [212, 178, 48, 30], [266, 184, 44, 26], [316, 179, 42, 30]];
+  $('#l2-art').innerHTML = `<svg class="vessel" id="v2" viewBox="0 0 360 214" style="--v:0" role="img" aria-label="Garam menarik air dari jaringan ke dalam pembuluh darah">
+    <defs><clipPath id="v2-c"><rect x="0" y="50" width="360" height="114"/></clipPath></defs>
+    <rect class="tissue" x="0" y="0" width="360" height="214"/>
+    ${cells.map(([x, y, w, h]) => `<rect class="cell" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>`).join('')}
+    <rect x="0" y="50" width="360" height="114" fill="url(#g-lumen)"/>
+    <g clip-path="url(#v2-c)"><g class="flowg" id="v2-flow">${particles([['rbc', 12], ['plt', 7]], 82, 50, 5)}</g></g>
+    <g class="wall t">${wallLayers('t', 40)}</g>
+    <g class="wall b">${wallLayers('b', 139)}</g>
+    <g id="v2-drops">${drops.map(([x, y], i) => `<g class="drop" data-i="${i}"><g transform="translate(${x} ${y})">${shapes.w}</g></g>`).join('')}</g>
+    <g id="v2-fly"></g>
+    <path class="lead" d="M56 14L90 23"/><text class="lbl" x="4" y="12">Air di jaringan</text>
+    <path class="lead" d="M336 206V112"/><text class="lbl" x="304" y="211">Darah</text>
+  </svg>`;
+  const art = $('#v2'), flow = $('#v2-flow'), fly = $('#v2-fly');
+  const dropEls = [...art.querySelectorAll('.drop')];
+  const order = [2, 8, 4, 10, 0, 7, 3, 9, 5, 11, 1, 6];
+  const pinches = [];
+  let n = 0, peak = 0, busy = false;
+  const MAX = 4, LIMIT = 2;
+  const amount = (x) => ['0', '½', '1', '1½', '2'][x] + ' sdt';
+  const line = $('#l2-say');
+  function pressure(count, ms = 500) {
+    const s = 116 + 4 * count, d = 76 + 2 * count;
+    const el = $('#l2-num');
+    const [s0, d0] = el.textContent.split('/').map(Number);
+    tween(ms, (k) => { el.textContent = `${Math.round(s0 + (s - s0) * k)}/${Math.round(d0 + (d - d0) * k)}`; });
+    setStatus($('#l2-st'), bp(s, d));
+  }
+  function render() {
+    art.style.setProperty('--v', n);
+    $('#l2-salt').textContent = amount(n);
+    $('#l2-cells').querySelectorAll('i').forEach((c, i) => { c.toggleAttribute('data-on', i < n); c.toggleAttribute('data-over', i < n && i >= LIMIT); });
+    if (peak > LIMIT && n <= LIMIT) { say(line, 'Garam turun, ginjal membuang air lebihnya. Tekanan ikut turun', 'done'); markDone('l2'); }
+    else if (peak > n && n > LIMIT) say(line, 'Tekanan mulai turun. Kurangi lagi sampai batas');
+    else if (n === 0) say(line, 'Ketuk <b>Tambah garam</b>, sejumput demi sejumput');
+    else if (n === 1) say(line, 'Garam menarik <b class="water">air</b> dari jaringan ke dalam darah. Tambah lagi');
+    else if (n === LIMIT) say(line, 'Ini batas sehari: 1 sendok teh, sekitar 2.000 mg natrium. Tambah lagi');
+    else if (n < MAX) say(line, 'Lewat batas. Darah makin banyak, tekanan naik. Tambah sekali lagi');
+    else say(line, 'Air ikut tertahan, tekanan naik. Sekarang ketuk <b>Kurangi</b>');
+  }
+  // One flying shape on top of the walls; turns into a flowing particle when it lands.
+  function flyTo(kind, from, to, ms, easing, rec) {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = shapes[kind];
+    fly.appendChild(g);
+    rec.fly.push(g);
+    const land = () => {
+      g.remove();
+      if (rec.gone) return;
+      const p = flowNode(kind, to[0], to[1]);
+      flow.appendChild(p);
+      rec.flow.push(p);
+    };
+    if (reduced) { land(); return; }
+    g.animate([{ transform: `translate(${from[0]}px, ${from[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }], { duration: ms, easing, fill: 'forwards' }).onfinish = land;
+  }
+  function add() {
+    if (busy) return;
+    if (n >= MAX) { say(line, 'Sudah 2 sendok teh, dua kali batas. Ketuk <b>Kurangi</b>'); return; }
+    busy = true;
+    const rec = { fly: [], flow: [], drops: order.slice(n * 3, n * 3 + 3), gone: false };
+    pinches.push(rec);
+    [[150, 96], [212, 112]].forEach(([x, y], i) => flyTo('salt', [x - 30 + i * 14, -12], [x, y], 380, 'cubic-bezier(0.55, 0, 1, 0.45)', rec));
+    later(300, () => {
+      rec.drops.forEach((i, j) => {
+        const [x, y] = drops[i];
+        dropEls[i].setAttribute('data-used', '');
+        const ty = y < 100 ? 80 + j * 6 : 128 - j * 6;
+        later(j * 90, () => flyTo('w', [x, y], [x + 18, ty], 560, 'cubic-bezier(0.23, 1, 0.32, 1)', rec));
+      });
+      n++; peak = Math.max(peak, n);
+      render();
+      pressure(n);
+    });
+    later(560, () => { busy = false; });
+  }
+  function cut() {
+    if (busy) return;
+    if (n === 0) { say(line, 'Belum ada garam. Ketuk <b>Tambah garam</b>'); return; }
+    const rec = pinches.pop();
+    rec.gone = true;
+    rec.fly.forEach((g) => g.remove());
+    rec.flow.forEach((p) => { p.style.opacity = '0'; setTimeout(() => p.remove(), reduced ? 0 : 320); });
+    later(500, () => rec.drops.forEach((i) => dropEls[i].removeAttribute('data-used')));
+    n--;
+    render();
+    pressure(n);
+  }
+  $('#l2-add').addEventListener('action', add);
+  $('#l2-cut').addEventListener('action', cut);
+  render();
+  pressure(0, 0);
+})();
+
+/* 3. Silent damage: years of high pressure, organ by organ */
+(() => {
+  const bean = 'M2-16C10-16 12-8 10-4C8-1 8 1 10 4C12 8 10 16 2 16C-7 16-11 8-11 0C-11-8-7-16 2-16Z';
+  const kidney = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)"><g class="kid-one">
+      <path d="M9 3C14 10 12 22 14 34" fill="none" stroke="#e2c3b0" stroke-width="2"/>
+      <path class="kid" d="${bean}"/>
+      <path d="M9-4C4-3 3 3 9 4" fill="none" stroke="#f0d2c0" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-4-10C-7-4-7 4-4 10" fill="none" stroke="#86413a" stroke-width=".8" opacity=".45"/>
+      <path class="scar" d="M-11-3l3.5 1M-9 9l3-1.6M-3-15l1.2 3.4M3 14l-.4-3" stroke="#6e3530" stroke-width="1.3" stroke-linecap="round"/>
+    </g></g>`;
+  $('#l3-art').innerHTML = `<svg class="fig" id="l3-fig" viewBox="0 0 360 292" role="img" aria-label="Otak, mata, jantung, dan ginjal yang dirusak tekanan darah tinggi">
+    <defs>
+      <clipPath id="l3-eyec"><circle cx="56" cy="118" r="32"/></clipPath>
+      <clipPath id="l3-hc"><circle cx="304" cy="148" r="32"/></clipPath>
+    </defs>
+    <path class="skin" d="M180 100C150 100 120 104 106 116C94 126 92 150 94 180L98 292H262L266 180C268 150 266 126 254 116C240 104 210 100 180 100Z"/>
+    <path class="skin" d="M167 80V104H193V80Z" stroke="none"/>
+    <ellipse class="skin" cx="180" cy="52" rx="32" ry="38"/>
+    <path class="lung" d="M171 126C152 122 130 134 124 160C118 186 120 206 130 214C146 220 164 212 171 200Z"/>
+    <path class="lung" d="M189 126C208 122 230 134 236 160C242 186 240 206 230 214C214 220 196 212 189 200Z"/>
+    <path d="M180 102V128M180 128L172 136M180 128L188 136" fill="none" stroke="#e6c3b6" stroke-width="4" stroke-linecap="round"/>
+    <g class="mini">${heartArt(176, 146, 0.36)}</g>
+    ${kidney(156, 250, false)}${kidney(206, 244, true)}
+    <g>
+      <path d="M156 46C152 31 164 20 180 20C196 19 208 31 204 46C202 55 196 59 188 59C184 63 176 63 172 59C163 60 158 55 156 46Z" fill="#f2c4c0" stroke="#c98d88" stroke-width="1.2"/>
+      <path d="M162 40C167 34 172 40 178 34M164 51C170 46 177 52 183 46M184 28C190 33 196 28 201 35M188 49C193 44 198 49 203 44M168 28C172 24 177 27 179 23" fill="none" stroke="#d9a19c" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M172 59C177 50 186 45 196 38" fill="none" stroke="#b8322c" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse class="bleed" cx="195" cy="38" rx="8" ry="6.5" fill="#7a1f1a"/>
+    </g>
+    <g fill="#fff" stroke="#b49a90" stroke-width=".8"><ellipse cx="168" cy="72" rx="5.5" ry="3"/><ellipse cx="192" cy="72" rx="5.5" ry="3"/></g>
+    <circle cx="168" cy="72" r="2" fill="#6b4a3a"/><circle cx="192" cy="72" r="2" fill="#6b4a3a"/>
+    <rect x="90" y="262" width="180" height="30" fill="url(#g-fade)"/>
+
+    <path class="lead" d="M128 34L156 38"/>
+    <text class="name" x="124" y="34" text-anchor="end">Otak</text><text class="st ok" id="l3-st-brain" x="124" y="47" text-anchor="end">Sehat</text>
+
+    <path class="lead" d="M162 72L88 108"/>
+    <circle cx="56" cy="118" r="34" fill="#f6e3dc"/>
+    <g clip-path="url(#l3-eyec)">
+      <circle cx="56" cy="118" r="32" fill="url(#g-fundus)"/>
+      <g fill="none" stroke-linecap="round">
+        <path class="vein" d="M62 113C52 105 40 105 26 109M62 117C52 123 42 127 26 127M70 121C70 133 66 141 58 148M70 112C70 102 66 94 58 88" stroke="#8f1f1b" stroke-width="2.2"/>
+        <path class="art" d="M64 111C54 101 44 99 30 101M64 119C54 129 42 133 30 135M72 120C74 132 72 140 68 150M72 110C74 100 72 92 68 86" stroke="#c43a2c" stroke-width="1.5"/>
+      </g>
+      <circle cx="68" cy="116" r="7" fill="#f8dcae"/><circle cx="69" cy="115.5" r="3" fill="#fbecd0"/>
+      <g class="eye-dmg">
+        <ellipse cx="44" cy="106" rx="3.6" ry="1.4" transform="rotate(-18 44 106)" fill="#7a1f1a"/>
+        <ellipse cx="40" cy="129" rx="3.2" ry="1.3" transform="rotate(14 40 129)" fill="#7a1f1a"/>
+        <ellipse cx="60" cy="140" rx="3" ry="1.3" transform="rotate(60 60 140)" fill="#7a1f1a"/>
+        <ellipse cx="38" cy="117" rx="3.4" ry="2.4" fill="#f7efe4" opacity=".9"/>
+        <circle cx="50" cy="114" r="1.3" fill="#f6e08a"/><circle cx="52" cy="119" r="1.1" fill="#f6e08a"/><circle cx="48" cy="121" r="1.2" fill="#f6e08a"/>
+      </g>
+    </g>
+    <circle class="ring" cx="56" cy="118" r="33.5"/><circle class="ring2" cx="56" cy="118" r="35.5"/>
+    <text class="name" x="56" y="168" text-anchor="middle">Mata</text><text class="st ok" id="l3-st-eye" x="56" y="181" text-anchor="middle">Sehat</text>
+
+    <path class="lead" d="M210 170L270 156"/>
+    <circle cx="304" cy="148" r="34" fill="#f6e3dc"/>
+    <g clip-path="url(#l3-hc)">
+      <circle cx="290" cy="150" r="19" fill="#d27066"/><circle cx="289" cy="150" r="13" fill="#b8473f" opacity=".5"/>
+      <circle class="lv-wall" cx="310" cy="148" r="20" fill="#c4594f" stroke="#9e3f37" stroke-width="1"/>
+      <circle class="lv-cav" cx="310" cy="148" r="11" fill="#8f1f1b"/>
+    </g>
+    <circle class="ring" cx="304" cy="148" r="33.5"/><circle class="ring2" cx="304" cy="148" r="35.5"/>
+    <text class="name" x="304" y="198" text-anchor="middle">Jantung</text><text class="st ok" id="l3-st-heart" x="304" y="211" text-anchor="middle">Sehat</text>
+
+    <path class="lead" d="M218 244L278 244"/>
+    <text class="name" x="282" y="244">Ginjal</text><text class="st ok" id="l3-st-kidney" x="282" y="257">Sehat</text>
+  </svg>`;
+  const fig = $('#l3-fig'), line = $('#l3-say');
+  const organs = [['heart', 4, 'Otot menebal'], ['eye', 8, 'Retina rusak'], ['kidney', 12, 'Saringan rusak'], ['brain', 16, 'Bisa stroke']];
+  let years = 0, mode = 'dibiarkan', sawAll = false;
+  function render() {
+    const left = mode === 'dibiarkan';
+    let hit = 0;
+    organs.forEach(([k, y, bad]) => {
+      const on = left && years >= y;
+      if (on) hit++;
+      fig.toggleAttribute('data-' + k, on);
+      const st = $('#l3-st-' + k);
+      st.textContent = on ? bad : (!left && years > 0 ? 'Terjaga' : 'Sehat');
+      st.setAttribute('class', 'st ' + (on ? 'bad' : 'ok'));
+    });
+    if (hit === 4) sawAll = true;
+    $('#l3-years').textContent = years;
+    setStatus($('#l3-st'), !left ? ['ok', 'Tensi terkontrol'] : hit === 0 ? ['ok', 'Belum rusak'] : hit < 4 ? ['warn', 'Rusak tanpa gejala'] : ['bad', 'Baru terasa saat parah']);
+    $('#l3-sl').style.setProperty('--fill', !left ? 'var(--ok)' : hit === 0 ? 'var(--text)' : hit < 4 ? 'var(--amber)' : 'var(--bad)');
+    if (!left && sawAll) { say(line, 'Tensi terkontrol, organ jauh lebih terlindungi. Makanya ukur rutin', 'done'); markDone('l3'); }
+    else if (!left) say(line, 'Dengan obat dan gaya hidup, organ terjaga. Coba pilih <b>Dibiarkan</b>');
+    else if (hit === 0) say(line, years === 0 ? 'Tensi 160/100 dibiarkan. Geser tahunnya ke kanan' : 'Belum terasa apa-apa. Terus geser');
+    else if (hit === 1) say(line, 'Jantung memompa lebih berat, ototnya menebal. Belum terasa apa-apa');
+    else if (hit === 2) say(line, 'Pembuluh kecil di mata rusak. Masih tanpa gejala');
+    else if (hit === 3) say(line, 'Saringan ginjal rusak pelan-pelan. Tetap tidak terasa');
+    else say(line, 'Pembuluh otak bisa pecah atau tersumbat: <b class="bad">stroke</b>. Sekarang pilih <b>Diobati</b>');
+  }
+  $('#l3-sl').addEventListener('valuechange', (e) => { years = e.detail.value; render(); });
+  $('#l3-mode').addEventListener('valuechange', (e) => { mode = e.detail.value; render(); });
+  render();
+})();
+
+/* 4. Read a tensimeter: two sliders, the higher category wins */
+const SEG7 = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+function segDigit(w, h, t) {
+  const g = 0.8, hw = t / 2, m = h / 2;
+  const H = (y) => `M${hw + g} ${y}L${t + g} ${y - hw}H${w - t - g}L${w - hw - g} ${y}L${w - t - g} ${y + hw}H${t + g}Z`;
+  const V = (x, y0, y1) => `M${x} ${y0 + hw + g}L${x + hw} ${y0 + t + g}V${y1 - t - g}L${x} ${y1 - hw - g}L${x - hw} ${y1 - t - g}V${y0 + t + g}Z`;
+  return { a: H(hw), g: H(m), d: H(h - hw), f: V(hw, 0, m), b: V(w - hw, 0, m), e: V(hw, m, h), c: V(w - hw, m, h) };
+}
+function segNumber(n, len, w, h, t, gap) {
+  const P = segDigit(w, h, t);
+  return [...String(n).padStart(len, ' ')].map((ch, i) => {
+    const on = ch === ' ' ? '' : SEG7[+ch];
+    return `<g transform="translate(${i * (w + gap)} 0)">${'abcdefg'.split('').map((k) => `<path d="${P[k]}" class="${on.includes(k) ? 'on' : 'off'}"/>`).join('')}</g>`;
+  }).join('');
+}
+(() => {
+  const segColors = ['#3fae6e', '#e0a030', '#e2603d', '#b71c1c'];
+  const segY = [102, 79, 56, 33];
+  $('#l4-art').innerHTML = `<svg class="device" id="l4-dev" viewBox="0 0 360 176" role="img" aria-label="Tensimeter digital dengan manset di lengan">
+    <path d="M27 0H85C83 46 80 110 77 176H35C32 110 29 46 27 0Z" fill="#f2dacd" stroke="#dfc1b1"/>
+    <path d="M34 0C36 50 38 110 40 176" fill="none" stroke="#fbeee6" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+    <path d="M73 0C72 50 70 110 68 176" fill="none" stroke="#e6c4b3" stroke-width="5" opacity=".55"/>
+    <path d="M16 42Q56 51 96 42V124Q56 133 16 124Z" fill="#56657a"/>
+    <path d="M16 42Q56 51 96 42V50Q56 59 16 50Z" fill="#6b7a90"/>
+    <path d="M16 116Q56 125 96 116V124Q56 133 16 124Z" fill="#46546a"/>
+    <path d="M62 56H90V110H62Z" fill="#7a889d" opacity=".55"/>
+    <path d="M62 62H90M62 70H90M62 78H90M62 86H90M62 94H90M62 102H90" stroke="#56657a" stroke-width="1" opacity=".5"/>
+    <path d="M36 66V96" stroke="#e8ecf2" stroke-width="1.6" stroke-linecap="round"/><path d="M31 92l5 6 5-6" fill="none" stroke="#e8ecf2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M56 128C58 152 92 154 128 140" fill="none" stroke="#3b3632" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="122" y="8" width="232" height="160" rx="22" fill="#f7f4f1" stroke="rgba(60,30,20,.18)"/>
+    <rect x="122" y="150" width="232" height="18" rx="9" fill="#ece6e1" opacity=".7"/>
+    <rect x="138" y="22" width="200" height="110" rx="9" fill="#c8d2bf" stroke="#a9b59f"/>
+    ${segY.map((y, i) => `<rect x="146" y="${y}" width="6" height="20" rx="1.5" fill="${segColors[i]}" opacity=".85"/>`).join('')}
+    <path class="ptr" id="l4-ptr" d="M155 0l7-4.6v9.2z" fill="#252a24" style="transform: translateY(112px)"/>
+    <text class="lcd-t" x="168" y="44">SYS</text><text class="lcd-u" x="168" y="54">mmHg</text>
+    <text class="lcd-t" x="168" y="96">DIA</text><text class="lcd-u" x="168" y="106">mmHg</text>
+    <g transform="translate(238 28) skewX(-6)" id="l4-sys-d"></g>
+    <g transform="translate(238 82) skewX(-6)" id="l4-dia-d"></g>
+    <rect x="212" y="142" width="52" height="16" rx="8" fill="#3a3230"/>
+    <path d="M238 146v4M234.6 147.4a4.6 4.6 0 1 0 6.8 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="300" cy="150" r="6" fill="#e5dfda" stroke="rgba(60,30,20,.15)"/>
+  </svg>`;
+  const sysSl = $('#l4-sys'), diaSl = $('#l4-dia'), line = $('#l4-say');
+  let s = 118, d = 76, step = 0;
+  const GAP = 20;
+  function render() {
+    $('#l4-sys-d').innerHTML = segNumber(s, 3, 26, 44, 5.5, 6);
+    $('#l4-dia-d').innerHTML = segNumber(d, 3, 26, 44, 5.5, 6);
+    const ci = bpIndex(s, d);
+    $('#l4-ptr').style.transform = `translateY(${segY[ci] + 10}px)`;
+    $('#l4-num').textContent = `${s}/${d}`;
+    setStatus($('#l4-st'), bpCats[ci]);
+    $('#l4-sys-v').textContent = s; $('#l4-dia-v').textContent = d;
+    setStatus($('#l4-sys-s'), bpCats[sysCat(s)]);
+    setStatus($('#l4-dia-s'), bpCats[diaCat(d)]);
+    sysSl.style.setProperty('--fill', fillFor[bpCats[sysCat(s)][0]]);
+    diaSl.style.setProperty('--fill', fillFor[bpCats[diaCat(d)][0]]);
+    if (ci === 3) say(line, 'Krisis: 180/120 ke atas. <b class="bad">Segera ke IGD</b>', step === 3 ? 'done' : 'tap');
+    else if (step === 3) say(line, 'Kategori ikut angka yang lebih tinggi. Satu kali ukur belum cukup, ulangi di hari lain', 'done');
+    else if (step === 0) say(line, 'Geser angka atas sampai <b class="sys">140</b>');
+    else if (step === 1) say(line, 'Satu angka tinggi sudah hipertensi. Turunkan lagi angka atas ke bawah 130');
+    else say(line, 'Sekarang naikkan angka bawah sampai <b class="dia">90</b>');
+  }
+  sysSl.addEventListener('valuechange', (e) => {
+    s = e.detail.value;
+    if (d > s - GAP) { d = clamp(s - GAP, 50, 130); diaSl.value = d; }
+    if (step === 0 && s >= 140) step = 1;
+    else if (step === 1 && s < 130) step = 2;
+    render();
+  });
+  diaSl.addEventListener('valuechange', (e) => {
+    d = e.detail.value;
+    if (s < d + GAP) { s = clamp(d + GAP, 80, 200); sysSl.value = s; }
+    if (step === 2 && d >= 90 && sysCat(s) < 2) { step = 3; markDone('l4'); }
+    render();
+  });
+  render();
+})();
+
+// Stop the blood flow and heartbeat in places that are off screen.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-paused', !e.isIntersecting)));
+document.querySelectorAll('.demo, .hero').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

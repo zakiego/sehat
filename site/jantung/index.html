@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Jantung · Sehat</title>
+<meta name="description" content="Lihat bagaimana jantung memompa darah ke seluruh tubuh, lewat lima animasi yang bisa diketuk" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#f6f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3c9c3'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23d9463f'/%3E%3Cpath d='M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z' fill='%23f2c14e'/%3E%3C/svg%3E" />
+<script type="module" src="/vendor/ui-sdk/web.js" data-cfasync="false"></script>
+<style>
+@layer ui-sdk;
+
+:root {
+  --canvas: #f6f1ec;
+  --surface: #ffffff;
+  --stage: #fbf6f3;
+  --line: rgba(60, 30, 20, 0.09);
+  --line-strong: rgba(60, 30, 20, 0.16);
+  --text: #1c1715;
+  --muted: #6e6460;
+  --faint: #a99d97;
+  --blood: #d9463f;
+  --oxy: #d9463f;
+  --deoxy: #7a1e24;
+  --muscle: #c9705f;
+  --ok: #14804a;
+  --warn: #b45f04;
+  --bad: #c62828;
+  --ok-bg: #e9f6ee;
+  --bad-bg: #fbe8e8;
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 20, 0.05), 0 8px 24px rgba(60, 30, 20, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; touch-action: manipulation; }
+html, body { margin: 0; }
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1000px 560px at 92% -6%, rgba(217, 70, 63, 0.16), transparent 62%),
+    radial-gradient(820px 480px at -10% 4%, rgba(122, 30, 36, 0.10), transparent 60%),
+    var(--canvas);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(246, 241, 236, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.brand svg { width: 24px; height: 24px; }
+.where { display: flex; align-items: center; min-width: 0; }
+.crumb { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.crumb::before { content: "/"; margin: 0 8px; color: var(--faint); }
+.progress { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress .ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.progress .ring circle { fill: none; stroke-width: 3; }
+.progress .ring .bg { stroke: rgba(60, 30, 20, 0.12); }
+.progress .ring .fg { stroke: var(--ok); stroke-linecap: round; stroke-dasharray: 44; stroke-dashoffset: calc(44 - 44 * var(--done, 0) / var(--total, 5)); transition: stroke-dashoffset 500ms var(--ease-out); }
+.progress b { color: var(--text); font-weight: 600; }
+
+/* Hero */
+.hero { padding: 40px 16px 48px; display: grid; gap: 28px; grid-template-areas: "text" "visual" "index"; }
+.hero-text { grid-area: text; }
+.stage-hero { grid-area: visual; }
+.hero .index { grid-area: index; margin: 0; }
+.hero h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; margin: 0; max-width: 14ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--blood); }
+.hero .lede { margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 36ch; }
+.hero .cta { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.stage-hero { position: relative; padding: 20px; border-radius: 22px; isolation: isolate; }
+.stage-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(60, 30, 20, 0.15) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.stage-hero .corner { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-strong); }
+.stage-hero .tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 6px; }
+.stage-hero .tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 6px; }
+.stage-hero .bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 6px; }
+.stage-hero .br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 6px; }
+.hero-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--text); font-weight: 600; }
+.safe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.safe-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.safe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.safe div { background: var(--surface); padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+.safe .k { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.safe .k svg { width: 13px; height: 13px; color: var(--blood); flex: none; }
+.safe .v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.safe .v small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+
+.index { list-style: none; margin: 28px 0 0; padding: 6px; background: rgba(255, 255, 255, 0.55); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 2px; max-width: 440px; }
+.index a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; transition: background-color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .index a:hover { background: rgba(255, 255, 255, 0.95); } }
+.index a:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.index .n { width: 22px; color: var(--faint); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.index .t { font-weight: 550; }
+.index .s { margin-left: auto; color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.index .s svg { width: 16px; height: 16px; }
+.index li[data-done] .n, .index li[data-done] .s { color: var(--ok); }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1fr 1.1fr; grid-template-areas: "text visual" "index visual"; column-gap: 56px; row-gap: 28px; padding: 72px 16px 72px; }
+  .hero-text { align-self: end; }
+  .hero .index { align-self: start; }
+  .stage-hero { align-self: center; }
+  .hero h1 { font-size: 52px; }
+}
+
+/* Lesson bands */
+.demo { border-top: 1px solid var(--line); padding: 48px 0 56px; }
+.demo:nth-of-type(even) { background: rgba(255, 255, 255, 0.35); }
+.demo h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 20px; text-wrap: balance; }
+.demo h2 .sub { color: var(--muted); font-weight: 500; }
+.demo h2 .tick { display: none; width: 22px; height: 22px; color: var(--ok); vertical-align: -4px; margin-left: 4px; }
+.demo[data-done] h2 .tick { display: inline; animation: pop 260ms var(--ease-out); }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .demo { padding: 72px 0 80px; }
+  .demo .wrap { display: grid; grid-template-columns: 320px minmax(0, 680px); column-gap: 64px; justify-content: center; align-items: start; }
+  .demo h2 { font-size: 30px; margin: 0; position: sticky; top: 92px; }
+}
+
+.card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.stage { padding: 6px 2px 0; }
+.card > ui-segmented-control { align-self: flex-start; }
+.say { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 500; min-height: 44px; padding: 12px 2px 2px; border-top: 1px solid var(--line); }
+.say svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--blood); }
+.say[data-kind="done"] svg { color: var(--ok); }
+.say span { animation: rise 220ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.note { margin: 0; color: var(--muted); font-size: 13px; }
+
+b.dk { color: var(--deoxy); }
+b.br { color: var(--blood); }
+b.bad { color: var(--bad); }
+b.ok { color: var(--ok); }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .num { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.big .unit { color: var(--muted); font-size: 13px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status:empty::before { display: none; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+.status.dk { color: var(--deoxy); }
+.status.br { color: var(--blood); }
+.status.mute { color: var(--muted); }
+
+/* Buttons */
+.btn {
+  appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 8px;
+  font: inherit; font-size: 13px; font-weight: 550; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer; background: var(--surface); color: var(--text); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(60, 30, 20, 0.06);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.btn.primary { background: var(--text); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #faf7f5; }
+  .btn.primary:hover { background: #3a3230; }
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.dk { background: var(--deoxy); }
+.dot.br { background: var(--oxy); }
+.dot.mu { background: var(--muscle); }
+.dot.vl { background: #f7ddd5; box-shadow: inset 0 0 0 1.5px #c98d88; }
+
+/* Segmented control (ui-sdk) */
+[data-slot="segmented-control"] { position: relative; display: inline-flex; isolation: isolate; padding: 3px; gap: 2px; border-radius: 10px; background: #efe9e4; }
+[data-slot="segmented-control-indicator"] {
+  position: absolute; z-index: -1;
+  top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height);
+  border-radius: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(60, 30, 20, 0.1);
+  transition-property: top, left, width, height; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+[data-slot="segmented-control-indicator"]:not([data-visible]) { display: none; }
+[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
+[data-slot="segmented-control-item"] { height: 28px; padding: 0 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--muted); cursor: pointer; user-select: none; transition: color 150ms ease-out; }
+[data-slot="segmented-control-item"][data-checked] { color: var(--text); }
+[data-slot="segmented-control-item"]:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+/* Slider (ui-sdk) */
+ui-slider, [data-slot="slider"] { display: block; width: 100%; }
+[data-slot="slider-control"] { display: flex; align-items: center; height: 28px; touch-action: none; cursor: pointer; }
+[data-slot="slider-track"] { display: block; position: relative; width: 100%; height: 6px; border-radius: 3px; background: #ebe4de; }
+[data-slot="slider-indicator"] { display: block; border-radius: inherit; background: var(--fill, var(--text)); height: 100%; transition: background-color 200ms ease-out; }
+[data-slot="slider-thumb"] { display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.18), 0 2px 6px rgba(60, 30, 20, 0.18); transition: scale 160ms var(--ease-out); }
+[data-slot="slider-thumb"][data-dragging] { scale: 1.1; }
+[data-slot="slider-thumb"]:has(:focus-visible) { outline: 3px solid rgba(0, 0, 0, 0.25); outline-offset: 2px; }
+
+/* Toggle chips (ui-sdk toggle group). Base look sits on our own classes so it holds before upgrade. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none; border: 0; height: 32px; padding: 0 12px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 550; color: var(--muted);
+  background: #f3eee9; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms var(--ease-out);
+}
+.chip svg { width: 14px; height: 14px; }
+.chip:active { transform: scale(0.97); }
+.chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.chip:is([data-pressed], [aria-pressed="true"]) { background: var(--bad-bg); color: var(--bad); box-shadow: 0 0 0 1px rgba(198, 40, 40, 0.25), 0 2px 6px rgba(60, 30, 20, 0.1); }
+
+/* Shared drawing bits */
+.art { display: block; width: 100%; height: auto; overflow: visible; }
+.art .lbl { font-size: 10px; fill: #85766f; transition: fill 200ms ease-out; }
+.art .lbl.strong { font-size: 11px; font-weight: 600; fill: var(--text); }
+.art .lbl.v { font-size: 9.5px; fill: #a3958f; }
+.art .lead { stroke: #b9aaa3; stroke-width: 0.8; fill: none; transition: stroke 200ms ease-out; }
+.art .on .lbl { fill: var(--text); font-weight: 650; }
+.art .on .lead { stroke: var(--text); }
+.art .pin { opacity: 0; transition: opacity 200ms ease-out; }
+.art .on .pin { opacity: 1; }
+
+/* Cutaway heart */
+.hx .cav { transform-box: fill-box; transition: transform 260ms var(--ease-out); }
+.hx .cav.at { transform-origin: 50% 50%; }
+.hx .cav.vn { transform-origin: 50% 12%; }
+.hx .wall { transform-box: fill-box; transform-origin: 50% 0; transition: transform 300ms var(--ease-out); }
+.hx[data-s="a"] .cav.at { transform: scale(0.84); }
+.hx[data-s="v"] .cav.vn { transform: scale(0.88, 0.85); }
+.hx[data-s="v"] .wall { transform: scale(0.975); }
+.hx .lf { transform-box: view-box; transform-origin: 0 0; transition: transform 200ms var(--ease-out); }
+.hx .lf.av { transform: rotate(var(--o)); }
+.hx[data-s="v"] .lf.av { transform: none; }
+.hx[data-s="v"] .lf.sl { transform: rotate(var(--o)); }
+.hx .rest { transition: opacity 300ms ease-out; }
+
+/* Circuit map */
+.circ .stop { transition: opacity 200ms ease-out; }
+.circ .ring { fill: none; stroke: var(--text); stroke-width: 1.5; opacity: 0; transition: opacity 200ms ease-out; }
+.circ .here .ring { opacity: 1; }
+.circ .o2 { opacity: 0; }
+.rbc .b { transition: opacity 500ms ease-out; }
+
+/* One-way valves */
+.vv .wl { transition: transform 280ms var(--ease-out); }
+.vv[data-s="push"] .wl.t { transform: translateY(14px); }
+.vv[data-s="push"] .wl.b { transform: translateY(-14px); }
+.vv .lf { transform-box: view-box; transform-origin: 0 0; transition: transform 220ms var(--ease-out); }
+.vv .lf.in { transform: rotate(var(--o)); }
+.vv[data-s="push"] .lf.in { transform: none; }
+.vv[data-s="push"][data-leak] .lf.in.t { transform: rotate(-30deg); }
+.vv[data-s="push"] .lf.out { transform: rotate(var(--o)); }
+.vv .jet { opacity: 0; transition: opacity 200ms ease-out; }
+.vv[data-s="push"][data-leak] .jet { opacity: 1; }
+.vv .sick { opacity: 0; transition: opacity 200ms ease-out; }
+.vv[data-leak] .sick { opacity: 1; }
+
+/* Pulse */
+.pulse-top { display: flex; align-items: center; gap: 14px; }
+.mini-heart { width: 92px; flex: none; }
+.mini-heart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mini-heart .pump { transform-box: fill-box; transform-origin: 50% 60%; animation: thump var(--dur, 833ms) var(--ease-out) infinite; }
+@keyframes thump { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.09); } 34% { transform: scale(0.98); } 50% { transform: scale(1); } }
+.trace { display: block; width: 100%; height: auto; }
+.trace .run { animation: scroll var(--dur, 833ms) linear infinite; }
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(calc(var(--p, 90) * -1px)); } }
+[data-paused] :is(.p, .pump, .run, .hx-loop) { animation-play-state: paused; }
+
+/* Range gauge */
+.gauge { position: relative; height: 34px; }
+.gauge .bar { position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 5px; background: #ebe4de; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04); overflow: hidden; }
+.gauge .band { position: absolute; top: 0; bottom: 0; background: #3fae6e; }
+.gauge .knob { position: absolute; left: calc(var(--p, 0%) - 9px); transition: left 500ms var(--ease-out); top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.2), 0 2px 6px rgba(60, 30, 20, 0.2); }
+.gauge .knob::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--text); }
+.scale { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scale span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.scale span.goal-l { color: var(--ok); font-weight: 600; }
+
+/* Pressure */
+.flow .p { animation: flow 3.2s linear infinite; }
+@keyframes flow { from { transform: translateX(-30px); } to { transform: translateX(392px); } }
+.chart .guide { stroke-dasharray: 4 4; stroke-width: 1; }
+.chart .gl { font-size: 10px; font-variant-numeric: tabular-nums; }
+
+/* Summary */
+.wrapup { border-top: 1px solid var(--line); padding: 56px 0 64px; }
+.wrapup h2 { margin: 0 0 20px; font-size: 26px; letter-spacing: -0.02em; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.points li { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.points svg { width: 22px; height: 22px; color: var(--blood); }
+.points b { font-size: 15px; }
+.points span { color: var(--muted); }
+@media (min-width: 900px) { .points { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.end { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot { color: var(--muted); font-size: 12px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow .p, .mini-heart .pump, .trace .run { animation: none; }
+  .hx .cav, .hx .wall, .hx .lf, .vv .wl, .vv .lf, .gauge .knob, .progress .ring .fg, [data-slot="segmented-control-indicator"] { transition: none; }
+  .say span, .demo[data-done] h2 .tick { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="g-stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="5" fill="#c9705f"/><rect width="2" height="5" fill="#b65c4c"/></pattern>
+    <radialGradient id="g-dk" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#9c3a42"/><stop offset="1" stop-color="#651a20"/></radialGradient>
+    <radialGradient id="g-br" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#e8675c"/><stop offset="1" stop-color="#b8342e"/></radialGradient>
+    <radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#c0453d"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+    <radialGradient id="g-rbc-br" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#f07a6e"/><stop offset="0.45" stop-color="#ea5a4f"/><stop offset="1" stop-color="#b8302a"/></radialGradient>
+    <radialGradient id="g-rbc-dk" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#8a2a32"/><stop offset="0.45" stop-color="#7a222a"/><stop offset="1" stop-color="#4e1015"/></radialGradient>
+    <linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2420"/><stop offset="0.5" stop-color="#c8443b"/><stop offset="1" stop-color="#9e2420"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="where">
+    <a class="brand" href="/" aria-label="Sehat, semua topik">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3c9c3"/><circle cx="16" cy="16" r="10.5" fill="#d9463f"/><path d="M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z" fill="#f2c14e"/><circle cx="12" cy="19" r="1.8" fill="#ffd08a"/><circle cx="19.5" cy="20.5" r="1.4" fill="#8be3b0"/></svg>
+      Sehat
+    </a>
+      <span class="crumb">Jantung</span>
+    </div>
+    <span class="progress" id="progress" style="--done:0">
+      <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
+      <span><b id="done-count">0</b>/<span id="total-count">5</span> selesai</span>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>Lihat bagaimana jantung memompa darah ke <em>seluruh tubuh</em></h1>
+      <p class="lede">Lima animasi kecil. Ketuk dan pilih sendiri, tanpa istilah ribet</p>
+      <div class="cta" id="cta"></div>
+    </div>
+    <ol class="index" id="index"></ol>
+    <div class="stage-hero">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="hero-card">
+        <div class="stage" id="hero-art"></div>
+        <div class="legend">
+          <span><i class="dot dk"></i><b>Merah gelap</b> sedikit oksigen</span>
+          <span><i class="dot br"></i><b>Merah terang</b> kaya oksigen</span>
+          <span><i class="dot mu"></i><b>Serambi</b> ruang atas</span>
+          <span><i class="dot mu"></i><b>Bilik</b> ruang bawah</span>
+        </div>
+        <div class="safe-head"><h2>Angka penting</h2><span class="note">orang dewasa</span></div>
+        <div class="safe" id="keys"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l0">
+    <div class="wrap">
+      <h2>Empat ruang <span class="sub">ketuk Detak, lihat tiap ruang memompa</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l0-art"></div>
+          <div class="spread">
+            <ui-button id="l0-go"><button class="btn primary"><span class="ic-heart"></span>Detak</button></ui-button>
+            <span class="status" id="l0-st"></span>
+          </div>
+          <p class="say" id="l0-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l1">
+    <div class="wrap">
+      <h2>Dua jalur <span class="sub">ikuti satu sel darah keliling</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l1-art"></div>
+          <div class="spread">
+            <ui-button id="l1-go"><button class="btn primary">Lanjut<span class="ic-next"></span></button></ui-button>
+            <span class="status" id="l1-st"></span>
+          </div>
+          <p class="say" id="l1-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l2">
+    <div class="wrap">
+      <h2>Katup satu arah <span class="sub">pompa, lihat katup membuka dan menutup</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l2-art"></div>
+          <div class="spread">
+            <div class="row">
+              <ui-button id="l2-go"><button class="btn primary"><span class="ic-heart"></span>Pompa</button></ui-button>
+              <ui-toggle-group multiple class="chips" aria-label="Kondisi katup" id="l2-leak">
+                <ui-toggle value="bocor"><button class="chip"><span class="ic-drop"></span>Katup bocor</button></ui-toggle>
+              </ui-toggle-group>
+            </div>
+            <span class="status" id="l2-st"></span>
+          </div>
+          <p class="say" id="l2-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l3">
+    <div class="wrap">
+      <h2>Denyut nadi <span class="sub">pilih kegiatan, rasakan jantung berpacu</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage">
+            <div class="pulse-top">
+              <div class="mini-heart" id="l3-heart"></div>
+              <div>
+                <div class="big"><span class="num" id="l3-bpm">72</span><span class="unit">detak per menit</span></div>
+                <span class="status" id="l3-st"></span>
+              </div>
+            </div>
+            <svg class="trace" id="l3-trace" viewBox="0 0 360 64" aria-hidden="true"></svg>
+            <div class="gauge" id="l3-gauge"></div>
+            <div class="scale" id="l3-scale"></div>
+          </div>
+          <ui-segmented-control aria-label="Kegiatan" default-value="duduk" id="l3-pick">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="tidur">Tidur</ui-segmented-control-item>
+            <ui-segmented-control-item value="duduk">Duduk</ui-segmented-control-item>
+            <ui-segmented-control-item value="jalan">Jalan</ui-segmented-control-item>
+            <ui-segmented-control-item value="lari">Lari</ui-segmented-control-item>
+          </ui-segmented-control>
+          <p class="say" id="l3-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l4">
+    <div class="wrap">
+      <h2>Tekanan tiap detak <span class="sub">ketuk Detak, lihat tekanan naik turun</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l4-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l4-num">115/75</span><span class="unit">mmHg</span></div>
+            <span class="status" id="l4-st"></span>
+          </div>
+          <div class="spread">
+            <ui-button id="l4-go"><button class="btn primary"><span class="ic-heart"></span>Detak</button></ui-button>
+            <ui-segmented-control aria-label="Tekanan darah" default-value="normal" id="l4-mode">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="normal">Normal</ui-segmented-control-item>
+              <ui-segmented-control-item value="tinggi">Tinggi</ui-segmented-control-item>
+            </ui-segmented-control>
+          </div>
+          <p class="say" id="l4-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrapup">
+    <div class="wrap">
+      <h2>Ringkasnya</h2>
+      <ul class="points" id="points"></ul>
+      <div class="end">
+        <p class="foot">Angka perkiraan untuk belajar. Bukan pengganti dokter.</p>
+        <a class="btn" href="#top">Kembali ke atas</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script data-cfasync="false">
+const I = {
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  loop: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  circleCheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  tap: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+};
+const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const later = (ms, fn) => setTimeout(fn, reduced ? 0 : ms);
+
+const lessons = [['l0', 'Empat ruang'], ['l1', 'Dua jalur'], ['l2', 'Katup satu arah'], ['l3', 'Denyut nadi'], ['l4', 'Tekanan tiap detak']];
+$('#total-count').textContent = lessons.length;
+$('#progress').style.setProperty('--total', lessons.length);
+$('#cta').innerHTML = `<a class="btn primary" href="#l0">Mulai ${icon('arrowDown')}</a>`;
+$('#index').innerHTML = lessons.map(([id, t], i) => `<li data-id="${id}"><a href="#${id}"><span class="n">0${i + 1}</span><span class="t">${t}</span><span class="s"></span></a></li>`).join('');
+document.querySelectorAll('.tick-slot').forEach((el) => { el.outerHTML = icon('circleCheck', 'tick'); });
+document.querySelectorAll('.ic-heart').forEach((el) => { el.outerHTML = icon('heart'); });
+document.querySelectorAll('.ic-next').forEach((el) => { el.outerHTML = icon('next'); });
+document.querySelectorAll('.ic-drop').forEach((el) => { el.outerHTML = icon('drop'); });
+$('#keys').innerHTML = [
+  ['pulse', 'Denyut istirahat', '60-100', '/menit'],
+  ['drop', 'Satu detak', '± 70', 'ml darah'],
+  ['sun', 'Sehari', '± 100.000', 'detak'],
+  ['clock', 'Keliling tubuh', '± 1', 'menit'],
+].map(([ic, k, v, u]) => `<div><span class="k">${icon(ic)}${k}</span><span class="v">${v}<small>${u}</small></span></div>`).join('');
+$('#points').innerHTML = [
+  ['heart', 'Pompa 4 ruang, 2 jalur', 'Sisi kanan memompa ke paru, sisi kiri ke seluruh tubuh'],
+  ['next', 'Katup menjaga arah', 'Darah hanya maju. Katup bocor bikin jantung kerja lebih berat'],
+  ['pulse', 'Kenali denyutmu', 'Saat istirahat di atas 100 atau di bawah 60? Ada baiknya cek ke dokter'],
+].map(([ic, t, d]) => `<li>${icon(ic)}<b>${t}</b><span>${d}</span></li>`).join('');
+
+const done = new Set();
+function markDone(id) {
+  if (done.has(id)) return;
+  done.add(id);
+  $('#' + id).toggleAttribute('data-done', true);
+  const li = $(`#index li[data-id="${id}"]`);
+  li.toggleAttribute('data-done', true);
+  li.querySelector('.s').innerHTML = `${icon('check')}Selesai`;
+  $('#done-count').textContent = done.size;
+  $('#progress').style.setProperty('--done', done.size);
+}
+const setStatus = (el, [k, label]) => { el.className = 'status ' + k; el.textContent = label; };
+function say(el, html, kind = 'tap') {
+  if (el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.dataset.kind = kind;
+  el.innerHTML = `${icon(kind === 'done' ? 'circleCheck' : 'tap')}<span>${html}</span>`;
+}
+
+// Vessels are drawn as a wall stroke under a lumen stroke.
+const DK = ['#5a161c', '#86303a'], BR = ['#a8322d', '#d9534a'];
+const tube = (d, w, [wall, lumen], cap = 'round') => `<path d="${d}" fill="none" stroke="${wall}" stroke-width="${w + 4}" stroke-linecap="${cap}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lumen}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+const rbc = (x, y, tone, r = 5) => `<g transform="translate(${x} ${y})"><ellipse rx="${r}" ry="${(r * 0.68).toFixed(1)}" fill="url(#g-rbc-${tone})"/><ellipse rx="${(r * 0.42).toFixed(1)}" ry="${(r * 0.26).toFixed(1)}" fill="#000" opacity=".12"/></g>`;
+// A valve flap drawn closed, hinged at (x, y); --o is the open angle.
+const flap = (x, y, len, dir, cls, o) => {
+  const L = len * dir;
+  return `<g transform="translate(${x} ${y})"><path class="lf ${cls}" style="--o:${o}deg" d="M0 -2.2C${L * 0.4} -3 ${L * 0.8} -1.6 ${L} .6C${L * 0.8} 2.4 ${L * 0.4} 2.6 0 2.2Z" fill="#f7ddd5" stroke="#d2a89c" stroke-width=".7"/></g>`;
+};
+const label = (cls, text, tx, ty, lead, px, py, anchor = 'start') => `<g class="${cls}"><path class="lead" d="${lead}"/><text class="lbl" x="${tx}" y="${ty}" text-anchor="${anchor}">${text}</text><circle class="pin" cx="${px}" cy="${py}" r="2.2" fill="#1c1715" stroke="#fff" stroke-width="1"/></g>`;
+
+/* A textbook cutaway of the heart: four chambers, valves, great vessels */
+const RA = [[122, 128], [142, 140], [124, 152]], LA = [[244, 124], [264, 136], [248, 150]];
+const RV = [[140, 198], [162, 206], [170, 226]], LV = [[232, 198], [254, 206], [252, 230]];
+function heartArt(id) {
+  return `<svg class="art hx" id="${id}" viewBox="0 -18 360 318" role="img" aria-label="Potongan jantung: serambi kanan dan kiri di atas, bilik kanan dan kiri di bawah">
+    ${tube('M232 60C200 58 150 60 104 64C84 66 70 72 58 84', 14, DK)}
+    ${tube('M98 284C96 256 94 220 104 178', 20, DK)}
+    ${tube('M205 104C205 70 202 42 214 28C228 12 258 14 268 32C274 44 274 72 274 104', 20, BR)}
+    ${tube('M216 26L208 0', 7, BR)}${tube('M237 17L238 -8', 7, BR)}${tube('M257 20L265 -2', 7, BR)}
+    ${tube('M120 -6V104', 22, DK)}
+    ${tube('M346 118C322 118 302 122 284 126', 12, BR)}${tube('M346 150C322 150 302 148 284 146', 12, BR)}
+    <g class="wall">
+      <path d="M100 100C86 110 78 132 80 154C82 182 96 206 118 228C146 256 210 282 262 286C284 280 298 246 298 206C298 168 294 134 284 112C276 96 254 90 232 92L130 94C118 94 108 96 100 100Z" fill="url(#g-stripe)" stroke="#ecc3b4" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M104 104C92 114 86 132 87 152" fill="none" stroke="#f2d39a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <path d="M200 268C230 280 254 284 262 283" fill="none" stroke="#f2d39a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <path d="M160 182C164 156 168 124 170 96L188 96C188 124 188 156 188 180Z" fill="#7c2630"/>
+    <path d="M206 180C200 156 196 124 196 96L214 96C216 124 222 156 230 178Z" fill="#c8433b"/>
+    <path d="M110 92H130V112H110Z" fill="#7c2630"/>
+    <path d="M118 164H158V190H118Z" fill="#7c2630"/><path d="M232 154H272V184H232Z" fill="#c8433b"/>
+    <path class="cav at" d="M100 128C100 108 120 100 142 104C158 108 164 122 162 140C160 158 146 170 126 170C108 170 100 152 100 128Z" fill="url(#g-dk)" stroke="#f7ddd5" stroke-width="2.5"/>
+    <path class="cav vn" d="M116 186C134 178 176 176 196 182C200 206 194 232 182 250C156 244 132 222 116 186Z" fill="url(#g-dk)" stroke="#f7ddd5" stroke-width="2.5"/>
+    <path class="cav at" d="M224 122C226 106 252 100 270 106C284 112 288 130 282 146C276 160 254 164 238 160C224 156 222 138 224 122Z" fill="url(#g-br)" stroke="#f7ddd5" stroke-width="2.5"/>
+    <path class="cav vn" d="M212 184C228 174 262 176 276 188C282 214 278 244 262 266C248 258 230 240 220 220C212 206 208 194 212 184Z" fill="url(#g-br)" stroke="#f7ddd5" stroke-width="2.5"/>
+    ${flap(118, 176, 20, 1, 'av', 60)}${flap(158, 176, 20, -1, 'av', -60)}
+    ${flap(232, 170, 20, 1, 'av', 60)}${flap(272, 170, 20, -1, 'av', -60)}
+    ${flap(170, 106, 9, 1, 'sl', -80)}${flap(188, 106, 9, -1, 'sl', 80)}
+    ${flap(196, 106, 9, 1, 'sl', -80)}${flap(214, 106, 9, -1, 'sl', 80)}
+    ${tube('M179 97C179 78 192 64 214 62L232 60', 22, DK, 'butt')}
+    ${tube('M232 60C262 58 292 56 322 64', 14, DK)}
+    <g class="rest r">${RA.map(([x, y]) => rbc(x, y, 'dk')).join('')}</g>
+    <g class="rest l">${LA.map(([x, y]) => rbc(x, y, 'br')).join('')}</g>
+    <g class="movers"></g>
+    ${label('t-ra', 'Serambi kanan', 4, 124, 'M68 121L112 132', 112, 132)}
+    ${label('t-rv', 'Bilik kanan', 4, 214, 'M58 211L138 210', 138, 210)}
+    ${label('t-la', 'Serambi kiri', 358, 96, 'M330 100L270 126', 270, 126, 'end')}
+    ${label('t-lv', 'Bilik kiri', 358, 238, 'M312 235L258 222', 258, 222, 'end')}
+    <text class="lbl v" x="136" y="-6">Dari tubuh</text><text class="lbl v" x="4" y="286">Dari tubuh</text>
+    <text class="lbl v" x="282" y="6">Ke tubuh</text>
+    <text class="lbl v" x="4" y="88">Ke paru</text><text class="lbl v" x="358" y="50" text-anchor="end">Ke paru</text>
+    <text class="lbl v" x="358" y="174" text-anchor="end">Dari paru</text>
+  </svg>`;
+}
+
+// One heartbeat: atria squeeze, then ventricles squeeze and push blood out.
+function beat(svg, onPhase = () => {}) {
+  const movers = svg.querySelector('.movers');
+  const rest = svg.querySelectorAll('.rest');
+  const dur = 1150;
+  svg.dataset.s = 'a';
+  onPhase('a');
+  if (!reduced) {
+    rest.forEach((g) => { g.style.transition = 'none'; g.style.opacity = 0; });
+    const run = (from, to, tail, tone) => from.forEach(([x, y], i) => {
+      const g = document.createElementNS(NS, 'g');
+      g.innerHTML = rbc(0, 0, tone);
+      movers.appendChild(g);
+      const [vx, vy] = to[i];
+      const t = (px, py) => `translate(${px}px, ${py}px)`;
+      g.animate([
+        { transform: t(x, y), opacity: 1 },
+        { transform: t(vx, vy), offset: 0.3 },
+        { transform: t(vx, vy), offset: 0.4 },
+        ...tail.map(([px, py, o], k) => ({ transform: t(px + (i - 1) * 2, py), offset: 0.55 + k * 0.15, opacity: o })),
+      ], { duration: dur + i * 60, easing: 'cubic-bezier(0.45, 0, 0.35, 1)', fill: 'forwards' }).onfinish = () => g.remove();
+    });
+    run(RA, RV, [[178, 168, 1], [179, 112, 1], [198, 70, 1], [226, 61, 0]], 'dk');
+    run(LA, LV, [[216, 168, 1], [205, 112, 1], [205, 84, 0.3], [205, 70, 0]], 'br');
+  }
+  later(425, () => { svg.dataset.s = 'v'; onPhase('v'); });
+  later(620, () => rest.forEach((g, i) => {
+    g.style.opacity = '';
+    if (!reduced) g.animate([{ opacity: 0, transform: `translate(${i ? 10 : -6}px, -8px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+  }));
+  later(1000, () => { delete svg.dataset.s; onPhase('end'); });
+}
+
+/* Hero: a calm, ambient beat while it is on screen */
+$('#hero-art').innerHTML = heartArt('h0');
+(() => {
+  const svg = $('#h0'), hero = $('.hero');
+  if (reduced) return;
+  const loop = () => { if (!hero.hasAttribute('data-paused') && !document.hidden) beat(svg); setTimeout(loop, 1700); };
+  setTimeout(loop, 600);
+})();
+
+/* 0. Four rooms: tap to run one beat */
+(() => {
+  $('#l0-art').innerHTML = heartArt('h1');
+  const svg = $('#h1'), st = $('#l0-st'), line = $('#l0-say');
+  let beats = 0, busy = false;
+  const tags = { a: ['t-ra', 't-la'], v: ['t-rv', 't-lv'] };
+  const light = (k) => svg.querySelectorAll('.t-ra, .t-la, .t-rv, .t-lv').forEach((g) => g.classList.toggle('on', !!k && tags[k].some((c) => g.classList.contains(c))));
+  function idle() {
+    setStatus(st, ['mute', 'Rileks, terisi darah']);
+    if (beats === 0) say(line, 'Ketuk <b>Detak</b>, lihat ruang mana yang memompa');
+    else if (beats === 1) say(line, 'Kanan dan kiri memompa bersamaan. Ketuk lagi');
+    else { say(line, 'Serambi dulu, lalu bilik. Itu satu detak', 'done'); markDone('l0'); }
+  }
+  $('#l0-go').addEventListener('action', () => {
+    if (busy) return;
+    busy = true;
+    beat(svg, (p) => {
+      light(p === 'end' ? null : p);
+      if (p === 'a') { setStatus(st, ['br', 'Serambi memompa']); say(line, '<b>Serambi</b> meremas, darah turun ke bilik'); }
+      if (p === 'v') { setStatus(st, ['br', 'Bilik memompa']); say(line, '<b>Bilik</b> meremas, darah keluar ke paru dan tubuh'); }
+      if (p === 'end') { beats++; busy = false; idle(); }
+    });
+  });
+  idle();
+})();
+
+// Move an SVG node through keyframes, then keep it at the last frame.
+function glide(el, frames, ms, easing = 'cubic-bezier(0.45, 0, 0.25, 1)') {
+  return new Promise((res) => {
+    const last = frames[frames.length - 1];
+    if (reduced) { el.style.transform = last.transform; if (last.opacity !== undefined) el.style.opacity = last.opacity; res(); return; }
+    const a = el.animate(frames, { duration: ms, easing, fill: 'forwards' });
+    a.onfinish = () => { el.style.transform = last.transform; if (last.opacity !== undefined) el.style.opacity = last.opacity; a.cancel(); res(); };
+  });
+}
+const T = (x, y) => `translate(${x}px, ${y}px)`;
+
+/* 1. Two circuits: follow one red blood cell stop by stop */
+(() => {
+  const stops = [
+    { at: [150, 316], r: 15 }, { at: [145, 144], r: 15 }, { at: [145, 200], r: 15 },
+    { at: [180, 22], r: 15 }, { at: [215, 144], r: 15 }, { at: [215, 204], r: 15 },
+  ];
+  const legs = [
+    'M150 316H66C46 316 36 310 36 290V152C36 148 40 144 48 144H145',
+    'M145 144V200',
+    'M145 200C160 200 180 186 180 168V100C180 92 174 88 166 87C130 82 124 42 150 28C158 24 169 22 180 22',
+    'M180 22C191 22 202 24 210 28C236 42 232 82 204 88C208 96 210 106 210 122L215 144',
+    'M215 144V204',
+    'M215 204H306C312 204 316 208 316 216V290C316 310 306 316 286 316H150',
+  ];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const alv = [[124, 60], [134, 44], [150, 46], [156, 62], [146, 78], [126, 80], [168, 36], [192, 36], [180, 52], [170, 68], [190, 68], [210, 46], [226, 44], [234, 62], [204, 62], [214, 80], [234, 80], [180, 84], [158, 14], [202, 14]]
+    .map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 1, 2].map(() => `<circle cx="${(rnd() * 8 - 4).toFixed(1)}" cy="${(rnd() * 8 - 4).toFixed(1)}" r="${(3.6 + rnd() * 2.4).toFixed(1)}"/>`).join('')}</g>`).join('');
+  const o2 = (x, y, cls = '') => `<g class="o2 ${cls}" transform="translate(${x} ${y})"><circle cx="-2.6" r="3.2" fill="#e6f0fb" stroke="#6f97c9" stroke-width=".9"/><circle cx="2.6" r="3.2" fill="#e6f0fb" stroke="#6f97c9" stroke-width=".9"/></g>`;
+  const cells = [76, 112, 148, 184, 220, 256, 292].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 296 : 288})"><path d="M-13 -2C-12 -9 -4 -11 4 -10C11 -9 14 -4 13 2C12 8 4 10 -4 9C-11 8 -14 4 -13 -2Z" fill="#f0c4b8" stroke="#d9a092" stroke-width=".8"/><circle cx="1" cy="0" r="3.2" fill="#b9786c"/></g>`).join('');
+  $('#l1-art').innerHTML = `<svg class="art circ" id="c1" viewBox="0 0 360 344" role="img" aria-label="Peredaran darah: jantung kanan ke paru, jantung kiri ke seluruh tubuh">
+    <defs>
+      <linearGradient id="c1-lung" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="220" y2="0"><stop offset="0" stop-color="#86303a"/><stop offset=".55" stop-color="#c8443b"/><stop offset="1" stop-color="#d9534a"/></linearGradient>
+      <linearGradient id="c1-body" gradientUnits="userSpaceOnUse" x1="316" y1="0" x2="36" y2="0"><stop offset="0" stop-color="#d9534a"/><stop offset=".5" stop-color="#a83a3e"/><stop offset="1" stop-color="#86303a"/></linearGradient>
+    </defs>
+    <path d="M180 4C146 0 112 14 106 46C102 74 118 96 144 98L216 98C242 96 258 74 254 46C248 14 214 0 180 4Z" fill="#f3cdc8" stroke="#d9a19c" stroke-width="1.5"/>
+    <g fill="#f9dcd7" stroke="#e2b0a9" stroke-width=".8">${alv}</g>
+    <rect x="24" y="266" width="312" height="72" rx="16" fill="#f6dcd3" stroke="#e3b9ad"/>
+    ${cells}
+    ${tube('M36 292V152C36 148 40 144 48 144H120', 10, DK)}
+    ${tube('M316 290C316 310 306 316 286 316H66C46 316 36 310 36 290', 6, ['#8e3036', 'url(#c1-body)'])}
+    ${tube('M242 204H306C312 204 316 208 316 216V290', 10, BR)}
+    <path d="M108 136C108 118 124 110 142 112L218 112C236 110 252 118 252 136L252 198C252 226 220 246 180 252C140 246 108 226 108 198Z" fill="url(#g-stripe)" stroke="#ecc3b4" stroke-width="4"/>
+    <rect x="118" y="122" width="54" height="44" rx="14" fill="url(#g-dk)" stroke="#f7ddd5" stroke-width="2"/>
+    <rect x="188" y="122" width="54" height="44" rx="14" fill="url(#g-br)" stroke="#f7ddd5" stroke-width="2"/>
+    <path d="M116 176H172V218C160 234 140 234 128 224C120 218 116 208 116 198Z" fill="url(#g-dk)" stroke="#f7ddd5" stroke-width="2"/>
+    <path d="M188 176H244V206C244 224 226 238 204 242C194 232 188 220 188 208Z" fill="url(#g-br)" stroke="#f7ddd5" stroke-width="2"/>
+    <path d="M126 171H164M196 171H234" stroke="#f7ddd5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="14 10"/>
+    ${tube('M166 186C176 184 180 178 180 168V100C180 92 174 88 166 87', 10, DK)}
+    ${tube('M166 87C130 82 124 42 150 28C166 20 194 20 210 28C236 42 232 82 204 88', 6, ['#8e3036', 'url(#c1-lung)'])}
+    ${tube('M204 88C208 96 210 106 210 122', 10, BR)}
+    <text class="lbl strong" x="262" y="40">Paru</text>
+    <text class="lbl strong" x="236" y="333">Tubuh</text>
+    <g><path class="lead" d="M106 115L120 126"/><text class="lbl" x="104" y="116" text-anchor="end">Serambi kanan</text></g>
+    <g><path class="lead" d="M106 209L118 207"/><text class="lbl" x="104" y="212" text-anchor="end">Bilik kanan</text></g>
+    <g><path class="lead" d="M254 115L240 126"/><text class="lbl" x="256" y="116">Serambi kiri</text></g>
+    <g><path class="lead" d="M256 225L240 218"/><text class="lbl" x="258" y="228">Bilik kiri</text></g>
+    ${stops.map(({ at: [x, y], r }, i) => `<g class="stop" data-i="${i}"><circle class="ring" cx="${x}" cy="${y}" r="${r}"/></g>`).join('')}
+    ${o2(160, 38, 'in')}${o2(200, 38, 'in')}
+    <g class="path-probe" visibility="hidden"></g>
+    <g class="rbc" id="c1-cell" style="transform:${T(150, 316)}">
+      <g class="b dk"><ellipse rx="8.5" ry="5.8" fill="url(#g-rbc-dk)"/><ellipse rx="3.6" ry="2.2" fill="#000" opacity=".14"/></g>
+      <g class="b br" style="opacity:0"><ellipse rx="8.5" ry="5.8" fill="url(#g-rbc-br)"/><ellipse rx="3.6" ry="2.2" fill="#7a1010" opacity=".14"/></g>
+    </g>
+    ${o2(0, 0, 'out a')}${o2(0, 0, 'out b')}
+  </svg>`;
+  const svg = $('#c1'), cell = $('#c1-cell'), probe = svg.querySelector('.path-probe');
+  const st = $('#l1-st'), line = $('#l1-say');
+  let at = 0, busy = false, loops = 0;
+  const frames = (d) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    probe.appendChild(p);
+    const L = p.getTotalLength(), n = Math.max(10, Math.round(L / 6)), out = [];
+    for (let i = 0; i <= n; i++) { const q = p.getPointAtLength((L * i) / n); out.push({ transform: T(q.x.toFixed(1), q.y.toFixed(1)) }); }
+    p.remove();
+    return { out, L };
+  };
+  const tone = (t) => {
+    cell.querySelector('.b.dk').style.opacity = t === 'dk' ? 1 : 0;
+    cell.querySelector('.b.br').style.opacity = t === 'br' ? 1 : 0;
+    setStatus(st, t === 'dk' ? ['dk', 'Sedikit oksigen'] : ['br', 'Kaya oksigen']);
+  };
+  const here = () => svg.querySelectorAll('.stop').forEach((g) => g.classList.toggle('here', +g.dataset.i === at));
+  // Oxygen hops between the alveoli or tissue and the cell.
+  const hop = (nodes, pairs) => Promise.all([...nodes].map((n, i) => {
+    n.style.opacity = 1;
+    const [a, b] = pairs[i];
+    return glide(n, [{ transform: T(...a), opacity: 1 }, { transform: T(...b), opacity: 0.9, offset: 0.85 }, { transform: T(...b), opacity: 0 }], 650, 'cubic-bezier(0.23, 1, 0.32, 1)');
+  }));
+  const lines = [
+    null,
+    'Masuk <b>serambi kanan</b> lewat pembuluh balik',
+    'Turun ke <b>bilik kanan</b>. Berikutnya dipompa ke paru',
+    'Di paru, sel mengambil oksigen jadi <b class="br">merah terang</b>',
+    'Balik ke jantung, masuk <b>serambi kiri</b>',
+    'Turun ke <b>bilik kiri</b>, ruang paling kuat',
+  ];
+  function render() {
+    here();
+    if (at === 0 && loops === 0) say(line, 'Sel ini baru dari tubuh, oksigennya habis. Ketuk <b>Lanjut</b>');
+    else if (at === 0) { say(line, 'Oksigen dilepas ke tubuh, warnanya <b class="dk">gelap</b> lagi. Satu putaran', 'done'); markDone('l1'); }
+    else say(line, lines[at]);
+  }
+  $('#l1-go').addEventListener('action', async () => {
+    if (busy) return;
+    busy = true;
+    svg.querySelectorAll('.stop').forEach((g) => g.classList.remove('here'));
+    const { out, L } = frames(legs[at]);
+    await glide(cell, out, clamp(L * 4.2, 520, 1300));
+    at = (at + 1) % stops.length;
+    if (at === 3) {
+      await hop(svg.querySelectorAll('.o2.in'), [[[160, 38], [175, 22]], [[200, 38], [185, 22]]]);
+      tone('br');
+    }
+    if (at === 0) {
+      loops++;
+      tone('dk');
+      await hop(svg.querySelectorAll('.o2.out'), [[[146, 314], [148, 290]], [[154, 314], [184, 296]]]);
+    }
+    render();
+    busy = false;
+  });
+  tone('dk');
+  render();
+})();
+
+/* 2. One-way valves: push blood, the inlet shuts; a leaky valve lets some slip back */
+(() => {
+  const leafV = (x, y, len, dir, cls, o) => `<g transform="translate(${x} ${y})"><path class="lf ${cls}" style="--o:${o}deg" d="M-2.6 0C-3 ${len * 0.4 * dir} -1.6 ${len * 0.8 * dir} .6 ${len * dir}C2.6 ${len * 0.8 * dir} 3 ${len * 0.4 * dir} 2.6 0Z" fill="#f7ddd5" stroke="#d2a89c" stroke-width=".8"/></g>`;
+  $('#l2-art').innerHTML = `<svg class="art vv" id="v2" viewBox="0 0 360 214" role="img" aria-label="Katup jantung: darah dari serambi ke bilik lalu ke pembuluh">
+    <defs><clipPath id="v2-clip"><rect x="0" y="54" width="360" height="104"/></clipPath></defs>
+    <rect x="0" y="62" width="130" height="86" fill="url(#g-lumen)"/>
+    <rect x="126" y="56" width="128" height="96" fill="url(#g-lumen)"/>
+    <rect x="250" y="82" width="110" height="46" fill="url(#g-lumen)"/>
+    <rect x="0" y="48" width="128" height="10" fill="#ecc3b4"/><rect x="0" y="58" width="128" height="4" fill="#f7ddd5"/>
+    <rect x="0" y="148" width="128" height="4" fill="#f7ddd5"/><rect x="0" y="152" width="128" height="10" fill="#ecc3b4"/>
+    <rect x="250" y="64" width="110" height="10" fill="#ecc3b4"/><rect x="250" y="74" width="110" height="8" fill="url(#g-stripe)"/>
+    <rect x="250" y="128" width="110" height="8" fill="url(#g-stripe)"/><rect x="250" y="136" width="110" height="10" fill="#ecc3b4"/>
+    <g clip-path="url(#v2-clip)" class="cells"></g>
+    <path class="jet" d="M140 104C120 90 98 88 76 98C98 110 120 114 140 108Z" fill="#f4a196" opacity=".8"/>
+    <g class="wl t" style="transform-box: fill-box; transform-origin: 50% 0"><rect x="122" y="26" width="134" height="28" rx="6" fill="url(#g-stripe)" stroke="#ecc3b4" stroke-width="3"/><rect x="128" y="51" width="122" height="4" fill="#f7ddd5"/></g>
+    <g class="wl b" style="transform-box: fill-box; transform-origin: 50% 100%"><rect x="122" y="154" width="134" height="28" rx="6" fill="url(#g-stripe)" stroke="#ecc3b4" stroke-width="3"/><rect x="128" y="153" width="122" height="4" fill="#f7ddd5"/></g>
+    ${leafV(128, 62, 43, 1, 'in t', -65)}${leafV(128, 148, 43, -1, 'in b', 65)}
+    ${leafV(252, 82, 23, 1, 'out t', -75)}${leafV(252, 128, 23, -1, 'out b', 75)}
+    <text class="lbl strong" x="10" y="44">Serambi</text>
+    <text class="lbl strong" x="189" y="18" text-anchor="middle">Bilik</text>
+    <text class="lbl strong" x="350" y="56" text-anchor="end">Pembuluh</text>
+    <g><path class="lead" d="M128 196V164"/><text class="lbl" x="128" y="208" text-anchor="middle">Katup masuk</text></g>
+    <g><path class="lead" d="M252 196V140"/><text class="lbl" x="252" y="208" text-anchor="middle">Katup keluar</text></g>
+    <g class="sick"><path class="lead" d="M112 34L134 70" style="stroke: var(--bad)"/><text class="lbl" x="118" y="30" text-anchor="end" style="fill: var(--bad); font-weight: 600">tidak rapat</text></g>
+  </svg>`;
+  const svg = $('#v2'), layer = svg.querySelector('.cells');
+  const A = [[24, 84], [54, 100], [26, 126], [86, 80], [98, 118], [62, 134]];
+  const V = [[152, 82], [180, 100], [208, 82], [154, 126], [198, 128], [228, 106]];
+  const make = (x, y, o = 1) => {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = '<ellipse rx="7" ry="4.6" fill="url(#g-rbc)"/><ellipse rx="3" ry="1.8" fill="#000" opacity=".12"/>';
+    g.style.transform = T(x, y);
+    g.style.opacity = o;
+    layer.appendChild(g);
+    return g;
+  };
+  let aCells = A.map(([x, y]) => make(x, y)), vCells = V.map(([x, y]) => make(x, y));
+  let leak = false, busy = false, pushes = 0, leakPushes = 0;
+  const st = $('#l2-st'), line = $('#l2-say');
+  function render() {
+    setStatus(st, leak ? ['bad', 'Bocor'] : ['ok', 'Satu arah']);
+    if (leakPushes > 0 && pushes > leakPushes) { say(line, 'Sebagian darah balik ke serambi. Jantung jadi kerja lebih keras', 'done'); markDone('l2'); }
+    else if (leakPushes > 0) say(line, 'Sebagian darah balik ke serambi. Matikan bocor, bandingkan');
+    else if (leak) say(line, 'Katupnya tidak rapat. Ketuk <b>Pompa</b> lagi');
+    else if (pushes === 0) say(line, 'Ketuk <b>Pompa</b>, lihat katup mana yang terbuka');
+    else say(line, 'Katup masuk menutup, darah tak bisa balik. Nyalakan <b>Katup bocor</b>');
+  }
+  $('#l2-go').addEventListener('action', () => {
+    if (busy) return;
+    busy = true;
+    svg.dataset.s = 'push';
+    const back = leak ? [0, 3] : [];
+    const moving = vCells;
+    const leaked = [];
+    moving.forEach((c, i) => {
+      if (back.includes(i)) {
+        leaked.push(c);
+        glide(c, [{ transform: T(...V[i]) }, { transform: T(140, 104), offset: 0.35 }, { transform: T(i ? 86 : 100, i ? 108 : 96) }], 760);
+      } else {
+        const y = 98 + ((i * 7) % 16);
+        glide(c, [{ transform: T(...V[i]), opacity: 1 }, { transform: T(262, y), offset: 0.45 }, { transform: T(372, y), opacity: 1 }], 900 + i * 50, 'cubic-bezier(0.33, 0, 0.4, 1)').then(() => c.remove());
+      }
+    });
+    later(900, () => {
+      delete svg.dataset.s;
+      aCells.forEach((c, i) => glide(c, [{ transform: T(...A[i]) }, { transform: T(...V[i]) }], 560));
+      leaked.forEach((c) => glide(c, [{ opacity: 1 }, { opacity: 0 }], 400).then(() => c.remove()));
+      vCells = aCells;
+      aCells = A.map(([x, y], i) => {
+        const c = make(-14, y, 0);
+        glide(c, [{ transform: T(-14, y), opacity: 0 }, { transform: T(x, y), opacity: 1 }], 560 + i * 30, 'cubic-bezier(0.23, 1, 0.32, 1)');
+        return c;
+      });
+    });
+    later(1500, () => {
+      pushes++;
+      if (leak) leakPushes++;
+      busy = false;
+      render();
+    });
+  });
+  $('#l2-leak').addEventListener('valuechange', (e) => {
+    leak = e.detail.value.includes('bocor');
+    svg.toggleAttribute('data-leak', leak);
+    render();
+  });
+  render();
+})();
+
+function gauge(root, scaleEl, { min, max, band, marks }) {
+  const pct = (v) => (clamp(v, min, max) - min) / (max - min) * 100;
+  root.innerHTML = `<div class="bar"><span class="band" style="left:${pct(band[0])}%;width:${pct(band[1]) - pct(band[0])}%"></span></div><span class="knob"></span>`;
+  scaleEl.innerHTML = marks.map(([v, t, goal]) => `<span class="${goal ? 'goal-l' : ''}" style="left:${pct(v)}%">${t}</span>`).join('');
+  const knob = root.querySelector('.knob');
+  return (v) => knob.style.setProperty('--p', pct(v).toFixed(2) + '%');
+}
+
+/* 3. Pulse: pick an activity, the heart and the trace speed up or slow down */
+(() => {
+  $('#l3-heart').innerHTML = `<svg viewBox="0 -4 120 128" role="img" aria-label="Jantung">
+    <g class="pump">
+      ${tube('M40 46V6', 10, DK)}
+      ${tube('M62 44C60 24 66 10 80 10C92 10 98 18 98 32V46', 11, BR)}
+      ${tube('M70 14L66 1', 4, BR)}${tube('M80 10V-1', 4, BR)}${tube('M90 12L95 1', 4, BR)}
+      ${tube('M64 48C66 34 76 28 92 30', 10, DK)}
+      <path d="M50 38C38 34 24 40 20 56C16 74 26 92 46 104C58 111 70 116 80 120C92 108 102 92 106 76C110 58 104 44 90 40C78 36 62 34 50 38Z" fill="#d77a6a" stroke="#b65c4c" stroke-width="1.5"/>
+      <path d="M90 40C104 44 110 58 106 76C102 92 92 108 80 120C88 100 96 80 96 62C96 52 94 46 90 40Z" fill="#b65c4c" opacity=".45"/>
+      <ellipse cx="42" cy="60" rx="12" ry="16" fill="#fff" opacity=".14"/>
+      <path d="M64 42C70 64 74 92 80 118" fill="none" stroke="#f2d39a" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      <path d="M64 42C70 64 74 92 80 118M70 66C60 70 52 78 46 88M74 84C84 82 92 76 98 68" fill="none" stroke="#b8322c" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M62 46C68 66 71 90 77 114" fill="none" stroke="#6e1c22" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+    </g>
+  </svg>`;
+  const acts = {
+    tidur: { bpm: 55, st: ['ok', 'Wajar saat tidur'], t: 'Saat tidur, denyut melambat' },
+    duduk: { bpm: 72, st: ['ok', 'Normal saat istirahat'], t: 'Ini denyut saat duduk santai' },
+    jalan: { bpm: 95, st: ['ok', 'Wajar saat jalan'], t: 'Jalan kaki menaikkan denyut sedikit' },
+    lari: { bpm: 150, st: ['ok', 'Wajar saat lari'], t: 'Otot butuh banyak oksigen, jantung berpacu' },
+  };
+  const move = gauge($('#l3-gauge'), $('#l3-scale'), { min: 40, max: 180, band: [60, 100], marks: [[80, 'istirahat 60-100', true], [150, '150']] });
+  const trace = $('#l3-trace'), heart = $('#l3-heart'), seen = new Set();
+  const PX = 130; // trace pixels per second
+  function ecg(p) {
+    const y = 40;
+    let x = -p, d = `M${x} ${y}`;
+    while (x < 360 + p) {
+      d += `L${x + 6} ${y}Q${x + 10} ${y - 6} ${x + 14} ${y}L${x + 18} ${y}L${x + 20} ${y + 4}L${x + 23} ${y - 30}L${x + 26} ${y + 10}L${x + 28} ${y}L${x + 34} ${y}Q${x + 41} ${y - 10} ${x + 48} ${y}`;
+      x += p;
+      d += `L${x} ${y}`;
+    }
+    return d;
+  }
+  function render(key) {
+    const a = acts[key];
+    seen.add(key);
+    const p = +(PX * 60 / a.bpm).toFixed(2), dur = Math.round(60000 / a.bpm) + 'ms';
+    trace.innerHTML = `<defs><pattern id="l3-grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0V13H0" fill="none" stroke="#f4e4df" stroke-width="1"/></pattern>
+      <linearGradient id="l3-fade" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+      <rect width="360" height="64" fill="url(#l3-grid)"/>
+      <path class="run" style="--p:${p}; --dur:${dur}" d="${ecg(p)}" fill="none" stroke="#d9463f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect width="360" height="64" fill="url(#l3-fade)"/>`;
+    heart.style.setProperty('--dur', dur);
+    $('#l3-bpm').textContent = a.bpm;
+    setStatus($('#l3-st'), a.st);
+    move(a.bpm);
+    const line = $('#l3-say');
+    if (seen.has('lari') && seen.has('tidur')) { say(line, `${a.t}. Normal istirahat 60-100 per menit`, 'done'); markDone('l3'); }
+    else if (!seen.has('lari')) say(line, `${a.t}. Pilih <b>Lari</b>`);
+    else say(line, `${a.t}. Sekarang pilih <b>Tidur</b>`);
+  }
+  $('#l3-pick').addEventListener('valuechange', (e) => render(e.detail.value));
+  render('duduk');
+})();
+
+/* 4. Pressure: each beat sends a wave down the artery; the chart shows systolic and diastolic */
+(() => {
+  const shapes = { rbc: '<ellipse rx="7" ry="4.6" fill="url(#g-rbc)"/>', plt: '<circle r="1.3" fill="#f0a3a0"/>' };
+  let seed = 3;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const parts = [['rbc', 12], ['plt', 8]].flatMap(([k, n]) => Array.from({ length: n }, () => {
+    const cy = 66 + rnd() * 42, delay = -(rnd() * 3.2).toFixed(2);
+    return `<g class="p" style="animation-delay:${delay}s"><g transform="translate(0 ${cy.toFixed(1)})">${shapes[k]}</g></g>`;
+  })).join('');
+  $('#l4-art').innerHTML = `<svg class="art flow" id="p4" viewBox="0 0 360 168" role="img" aria-label="Potongan pembuluh nadi yang menggembung tiap detak">
+      <defs><clipPath id="p4-clip"><rect x="0" y="58" width="360" height="58"/></clipPath></defs>
+      <path class="b-lumen" fill="url(#g-lumen)"/>
+      <g clip-path="url(#p4-clip)">${parts}</g>
+      <path class="b0" fill="#ecc3b4"/><path class="b1" fill="url(#g-stripe)"/><path class="b2" fill="#f7ddd5"/>
+      <path class="b3" fill="#f7ddd5"/><path class="b4" fill="url(#g-stripe)"/><path class="b5" fill="#ecc3b4"/>
+      <path class="lead" d="M30 18V30"/><text class="lbl" x="6" y="12">Dinding pembuluh</text>
+      <path class="lead" d="M318 154V96"/><text class="lbl" x="350" y="164" text-anchor="end">Aliran darah</text>
+    </svg>
+    <svg class="art chart" id="g4" viewBox="0 0 360 124" role="img" aria-label="Grafik tekanan darah tiap detak"></svg>`;
+  const art = $('#p4'), chart = $('#g4');
+  const xs = Array.from({ length: 61 }, (_, i) => i * 6);
+  const bands = [[26, 40, -1], [40, 54, -1], [54, 58, -1], [116, 120, 1], [120, 134, 1], [134, 148, 1]];
+  function walls(x0, A) {
+    const off = (x) => A * Math.exp(-(((x - x0) / 34) ** 2));
+    const edge = (y, s, rev) => (rev ? [...xs].reverse() : xs).map((x) => `${x} ${(y + s * off(x)).toFixed(1)}`).join('L');
+    bands.forEach(([y0, y1, s], i) => art.querySelector('.b' + i).setAttribute('d', `M${edge(y0, s)}L${edge(y1, s, true)}Z`));
+    art.querySelector('.b-lumen').setAttribute('d', `M${edge(56, -1)}L${edge(118, 1, true)}Z`);
+  }
+  walls(-200, 0);
+  const modes = { normal: { s: 115, d: 75, st: ['ok', 'Normal'], A: 7 }, tinggi: { s: 150, d: 95, st: ['bad', 'Tinggi'], A: 11 } };
+  const Y = (p) => +(112 - (p - 50) / 120 * 104).toFixed(1);
+  function cyc(x, s, d) {
+    const a = s - d;
+    return `M${x} ${Y(d)}C${x + 8} ${Y(d)} ${x + 12} ${Y(s)} ${x + 20} ${Y(s)}C${x + 26} ${Y(s)} ${x + 32} ${Y(d + a * 0.62)} ${x + 38} ${Y(d + a * 0.45)}C${x + 42} ${Y(d + a * 0.55)} ${x + 46} ${Y(d + a * 0.52)} ${x + 52} ${Y(d + a * 0.42)}C${x + 66} ${Y(d + a * 0.2)} ${x + 82} ${Y(d + 2)} ${x + 96} ${Y(d)}`;
+  }
+  let mode = 'normal', beats = [], busy = false, highBeats = 0;
+  function drawChart(animateLast) {
+    const m = modes[mode];
+    const col = mode === 'tinggi' ? 'var(--bad)' : 'var(--muted)';
+    const shown = beats.slice(-3);
+    chart.innerHTML = `
+      <path d="M8 ${Y(50)}H296" stroke="rgba(60,30,20,.12)"/>
+      <path class="guide" d="M8 ${Y(m.s)}H296" stroke="#cdbfba"/><text class="gl" x="302" y="${Y(m.s) + 3}" style="fill:${col}">Sistolik ${m.s}</text>
+      <path class="guide" d="M8 ${Y(m.d)}H296" stroke="#cdbfba"/><text class="gl" x="302" y="${Y(m.d) + 3}" style="fill:${col}">Diastolik ${m.d}</text>
+      ${shown.map((b, i) => `<path class="cy" d="${cyc(8 + i * 96, b.s, b.d)}" fill="none" stroke="${b.s > 130 ? '#c62828' : '#d9463f'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+      ${shown.length ? '' : `<path d="M8 ${Y(m.d)}H296" stroke="#d9463f" stroke-width="2" opacity=".25"/>`}`;
+    if (animateLast && !reduced) {
+      const p = chart.querySelectorAll('.cy');
+      const last = p[p.length - 1], L = last.getTotalLength();
+      last.style.strokeDasharray = L;
+      last.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 900, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' });
+    }
+  }
+  function render() {
+    const m = modes[mode];
+    $('#l4-num').textContent = `${m.s}/${m.d}`;
+    setStatus($('#l4-st'), m.st);
+    const line = $('#l4-say');
+    if (beats.length >= 2 && highBeats > 0) { say(line, 'Tekanan tinggi menekan dinding tiap detak. Normal di bawah 120/80', 'done'); markDone('l4'); }
+    else if (mode === 'tinggi') say(line, highBeats ? 'Ketuk lagi, lihat puncak dan lembahnya' : 'Ketuk <b>Detak</b>, bandingkan tingginya');
+    else if (!beats.length) say(line, 'Ketuk <b>Detak</b>, lihat dinding pembuluh menggembung');
+    else if (beats.length === 1) say(line, 'Puncak saat bilik memompa: <b>sistolik</b>. Ketuk lagi');
+    else say(line, 'Terendah di antara detak: <b>diastolik</b>. Pilih <b>Tinggi</b>');
+  }
+  $('#l4-go').addEventListener('action', () => {
+    if (busy) return;
+    busy = true;
+    const m = modes[mode];
+    beats.push({ s: m.s, d: m.d });
+    if (mode === 'tinggi') highBeats++;
+    drawChart(true);
+    const finish = () => { walls(-200, 0); busy = false; render(); };
+    if (reduced) { finish(); return; }
+    const t0 = performance.now(), ms = 1000;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      walls(-60 + 480 * k, m.A * (1 - 0.35 * k));
+      if (k < 1) requestAnimationFrame(step); else finish();
+    };
+    requestAnimationFrame(step);
+  });
+  $('#l4-mode').addEventListener('valuechange', (e) => { mode = e.detail.value; drawChart(false); render(); });
+  drawChart(false);
+  render();
+})();
+
+// Pause the loops in places that are off screen.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-paused', !e.isIntersecting)));
+document.querySelectorAll('.demo, .hero').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

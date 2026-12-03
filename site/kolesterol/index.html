@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kolesterol · Sehat</title>
+<meta name="description" content="Lihat apa yang kolesterol lakukan di pembuluh darahmu, lewat lima animasi yang bisa diketuk dan digeser" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#f6f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3c9c3'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23d9463f'/%3E%3Cpath d='M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z' fill='%23f2c14e'/%3E%3C/svg%3E" />
+<script type="module" src="/vendor/ui-sdk/web.js" data-cfasync="false"></script>
+<style>
+@layer ui-sdk;
+
+:root {
+  --canvas: #f6f1ec;
+  --surface: #ffffff;
+  --stage: #fbf6f3;
+  --line: rgba(60, 30, 20, 0.09);
+  --line-strong: rgba(60, 30, 20, 0.16);
+  --text: #1c1715;
+  --muted: #6e6460;
+  --faint: #a99d97;
+  --blood: #d9463f;
+  --plaque: #f2c14e;
+  --plaque-edge: #d6a21f;
+  --ldl: #e0851a;
+  --ldl-text: #b45f04;
+  --hdl: #22a061;
+  --hdl-text: #14804a;
+  --tg: #3a7bd5;
+  --tg-text: #2563b8;
+  --ok: #14804a;
+  --warn: #b45f04;
+  --bad: #c62828;
+  --ok-bg: #e9f6ee;
+  --bad-bg: #fbe8e8;
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 20, 0.05), 0 8px 24px rgba(60, 30, 20, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; touch-action: manipulation; }
+html, body { margin: 0; }
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1000px 560px at 92% -6%, rgba(217, 70, 63, 0.16), transparent 62%),
+    radial-gradient(820px 480px at -10% 4%, rgba(242, 193, 78, 0.20), transparent 60%),
+    var(--canvas);
+  min-height: 100dvh;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(246, 241, 236, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.brand svg { width: 24px; height: 24px; }
+.where { display: flex; align-items: center; min-width: 0; }
+.crumb { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.crumb::before { content: "/"; margin: 0 8px; color: var(--faint); }
+.progress { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress .ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.progress .ring circle { fill: none; stroke-width: 3; }
+.progress .ring .bg { stroke: rgba(60, 30, 20, 0.12); }
+.progress .ring .fg { stroke: var(--ok); stroke-linecap: round; stroke-dasharray: 44; stroke-dashoffset: calc(44 - 44 * var(--done, 0) / var(--total, 6)); transition: stroke-dashoffset 500ms var(--ease-out); }
+.progress b { color: var(--text); font-weight: 600; }
+
+/* Hero */
+.hero { padding: 40px 16px 48px; display: grid; gap: 28px; grid-template-areas: "text" "visual" "index"; }
+.hero-text { grid-area: text; }
+.stage-hero { grid-area: visual; }
+.hero .index { grid-area: index; margin: 0; }
+.hero h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; margin: 0; max-width: 14ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--blood); }
+.hero .lede { margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 36ch; }
+.hero .cta { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.stage-hero { position: relative; padding: 20px; border-radius: 22px; isolation: isolate; }
+.stage-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(60, 30, 20, 0.15) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.stage-hero .corner { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-strong); }
+.stage-hero .tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 6px; }
+.stage-hero .tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 6px; }
+.stage-hero .bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 6px; }
+.stage-hero .br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 6px; }
+.hero-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--text); font-weight: 600; }
+.safe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.safe-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.safe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.safe div { background: var(--surface); padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+.safe .k { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.safe .v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .safe { grid-template-columns: repeat(4, 1fr); } }
+
+.index { list-style: none; margin: 28px 0 0; padding: 6px; background: rgba(255, 255, 255, 0.55); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 2px; max-width: 440px; }
+.index a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; transition: background-color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .index a:hover { background: rgba(255, 255, 255, 0.95); } }
+.index a:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.index .n { width: 22px; color: var(--faint); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.index .t { font-weight: 550; }
+.index .s { margin-left: auto; color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.index .s svg { width: 16px; height: 16px; }
+.index li[data-done] .n, .index li[data-done] .s { color: var(--ok); }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1fr 1.1fr; grid-template-areas: "text visual" "index visual"; column-gap: 56px; row-gap: 28px; padding: 72px 16px 72px; }
+  .hero-text { align-self: end; }
+  .hero .index { align-self: start; }
+  .stage-hero { align-self: center; }
+  .hero h1 { font-size: 52px; }
+}
+
+/* Lesson bands */
+.demo { border-top: 1px solid var(--line); padding: 48px 0 56px; }
+.demo:nth-of-type(even) { background: rgba(255, 255, 255, 0.35); }
+.demo h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 20px; text-wrap: balance; }
+.demo h2 .sub { color: var(--muted); font-weight: 500; }
+.demo h2 .tick { display: none; width: 22px; height: 22px; color: var(--ok); vertical-align: -4px; margin-left: 4px; }
+.demo[data-done] h2 .tick { display: inline; animation: pop 260ms var(--ease-out); }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .demo { padding: 72px 0 80px; }
+  .demo .wrap { display: grid; grid-template-columns: 320px minmax(0, 680px); column-gap: 64px; justify-content: center; align-items: start; }
+  .demo h2 { font-size: 30px; margin: 0; position: sticky; top: 92px; }
+}
+
+.card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.stage { padding: 6px 2px 0; }
+.say { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 500; min-height: 44px; padding: 12px 2px 2px; border-top: 1px solid var(--line); }
+.say svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--blood); }
+.say[data-kind="done"] svg { color: var(--ok); }
+.say span { animation: rise 220ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.note { margin: 0; color: var(--muted); font-size: 13px; }
+.formula { margin: -6px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.formula b { color: var(--text); font-weight: 650; }
+
+
+b.ldl { color: var(--ldl-text); }
+b.hdl { color: var(--hdl-text); }
+b.tg { color: var(--tg-text); }
+b.bad { color: var(--bad); }
+b.ok { color: var(--ok); }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .num { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.big .unit { color: var(--muted); font-size: 13px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status:empty::before { display: none; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+
+/* Buttons */
+.btn {
+  appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 8px;
+  font: inherit; font-size: 13px; font-weight: 550; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer; background: var(--surface); color: var(--text); text-decoration: none;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(60, 30, 20, 0.06);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.btn.primary { background: var(--text); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #faf7f5; }
+  .btn.primary:hover { background: #3a3230; }
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.ldl { background: var(--ldl); }
+.dot.hdl { background: var(--hdl); }
+.dot.tg { background: var(--tg); }
+.dot.pl { background: var(--plaque); box-shadow: inset 0 0 0 1px var(--plaque-edge); }
+.dot.tot { background: var(--blood); }
+
+/* Segmented control (ui-sdk) */
+[data-slot="segmented-control"] { position: relative; display: inline-flex; isolation: isolate; padding: 3px; gap: 2px; border-radius: 10px; background: #efe9e4; }
+[data-slot="segmented-control-indicator"] {
+  position: absolute; z-index: -1;
+  top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left);
+  width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height);
+  border-radius: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(60, 30, 20, 0.1);
+  transition-property: top, left, width, height; transition-duration: 200ms; transition-timing-function: var(--ease-out);
+}
+[data-slot="segmented-control-indicator"]:not([data-visible]) { display: none; }
+[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
+[data-slot="segmented-control-item"] { height: 28px; padding: 0 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--muted); cursor: pointer; user-select: none; transition: color 150ms ease-out; }
+[data-slot="segmented-control-item"][data-checked] { color: var(--text); }
+[data-slot="segmented-control-item"]:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+/* Slider (ui-sdk) */
+ui-slider, [data-slot="slider"] { display: block; width: 100%; }
+[data-slot="slider-control"] { display: flex; align-items: center; height: 28px; touch-action: none; cursor: pointer; }
+[data-slot="slider-track"] { display: block; position: relative; width: 100%; height: 6px; border-radius: 3px; background: #ebe4de; }
+[data-slot="slider-indicator"] { display: block; border-radius: inherit; background: var(--fill, var(--text)); height: 100%; transition: background-color 200ms ease-out; }
+[data-slot="slider-thumb"] { display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.18), 0 2px 6px rgba(60, 30, 20, 0.18); transition: scale 160ms var(--ease-out); }
+[data-slot="slider-thumb"][data-dragging] { scale: 1.1; }
+[data-slot="slider-thumb"]:has(:focus-visible) { outline: 3px solid rgba(0, 0, 0, 0.25); outline-offset: 2px; }
+
+/* Food chips (ui-sdk toggle group). Base look sits on our own classes so it holds before upgrade. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none; border: 0; height: 32px; padding: 0 12px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; font-weight: 550; color: var(--muted);
+  background: #f3eee9; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms var(--ease-out);
+}
+.chip svg { width: 14px; height: 14px; }
+.chip .up { color: var(--bad); }
+.chip .down { color: var(--ok); }
+.chip:active { transform: scale(0.97); }
+.chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.chip:is([data-pressed], [aria-pressed="true"]) { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 6px rgba(60, 30, 20, 0.1); }
+
+/* Check rows (ui-sdk toggle group) */
+.checks { display: flex; flex-direction: column; gap: 6px; }
+.check-row {
+  appearance: none; border: 0; width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface); box-shadow: 0 0 0 1px var(--line);
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 22px; align-items: center; gap: 12px;
+  text-align: left; font: inherit; font-size: 14px; line-height: 1.35; color: var(--text); cursor: pointer;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms var(--ease-out);
+}
+.check-row:active { transform: scale(0.985); }
+.check-row:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.check-row .ic { width: 20px; height: 20px; color: var(--muted); transition: color 150ms ease-out; }
+.check-row .cut { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color 150ms ease-out; }
+.check-row .box { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--line-strong); display: grid; place-items: center; transition: background-color 150ms ease-out, box-shadow 150ms ease-out; }
+.check-row .box svg { width: 14px; height: 14px; color: #fff; opacity: 0; scale: 0.6; transition: opacity 150ms ease-out, scale 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .check-row:hover { box-shadow: 0 0 0 1px var(--line-strong); } }
+.check-row:is([data-pressed], [aria-pressed="true"]) { background: var(--ok-bg); box-shadow: 0 0 0 1px rgba(20, 128, 74, 0.22); }
+.check-row:is([data-pressed], [aria-pressed="true"]) .box { background: var(--ok); box-shadow: none; }
+.check-row:is([data-pressed], [aria-pressed="true"]) .box svg { opacity: 1; scale: 1; }
+.check-row:is([data-pressed], [aria-pressed="true"]) :is(.ic, .cut) { color: var(--ok); }
+.check-row.med { margin-top: 6px; }
+
+/* Artery */
+.artery { display: block; width: 100%; height: auto; overflow: visible; }
+.artery .p { animation: flow 6.5s linear infinite; transition: opacity 300ms ease-out; }
+.artery .p[data-off] { opacity: 0; }
+[data-paused] .artery .p, [data-paused] .heart, [data-paused] .mv { animation-play-state: paused; }
+
+/* What LDL and HDL are: route between liver and vessel, and what each particle holds */
+.route { display: block; width: 100%; height: auto; }
+.route .lane, .route .zoom { transition: opacity 250ms ease-out; }
+.route[data-pick="ldl"] :is(.lane.hdl, .zoom.hdl), .route[data-pick="hdl"] :is(.lane.ldl, .zoom.ldl) { opacity: 0.18; }
+.route .lbl { font-size: 10px; fill: #85766f; }
+.route .lbl.strong { font-size: 11px; font-weight: 600; fill: var(--text); }
+.route .strong-t { font-weight: 600; fill: var(--text); }
+.mv.ldl { animation: go-right 3.6s linear infinite; }
+.mv.hdl { animation: go-left 3.6s linear infinite; }
+@keyframes go-right { from { transform: translateX(100px); opacity: 0; } 10%, 88% { opacity: 1; } to { transform: translateX(266px); opacity: 0; } }
+@keyframes go-left { from { transform: translateX(266px); opacity: 0; } 10%, 88% { opacity: 1; } to { transform: translateX(100px); opacity: 0; } }
+.facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; }
+.facts:empty { display: none; }
+@keyframes flow { from { transform: translateX(-30px); } to { transform: translateX(392px); } }
+.artery .plaque { transform-box: fill-box; transform: scaleY(var(--build, 0)); transition: transform 650ms var(--ease-out); }
+.artery .plaque.t { transform-origin: top; }
+.artery .plaque.b { transform-origin: bottom; }
+.artery .shade { fill: #fff; opacity: 0; transition: opacity 700ms var(--ease-out); }
+.artery[data-clog] .shade { opacity: 0.55; }
+.artery .lbl { font-size: 10px; fill: #85766f; }
+.artery .lead { stroke: #b9aaa3; stroke-width: 0.8; fill: none; }
+.artery .tag { opacity: 0; transition: opacity 400ms ease-out; }
+.artery .tag[data-on] { opacity: 1; }
+.artery .heart path { fill: none; stroke: #cdbfba; stroke-width: 2; stroke-linejoin: round; transition: stroke 300ms ease-out, fill 300ms ease-out; }
+.artery[data-clog] .heart path { stroke: var(--bad); fill: var(--bad-bg); }
+.artery[data-clog] .heart { animation: thump 900ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes thump { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } }
+
+/* Rupture: clot, frozen flow, organ that loses blood */
+.artery .clot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 1200ms var(--ease-out); }
+.artery[data-clot] .clot { transform: scale(1); }
+.artery[data-stopped] .p { animation-play-state: paused; }
+.artery .crack { opacity: 0; transition: opacity 200ms ease-out; }
+.artery[data-crack] .crack { opacity: 1; }
+.organ-row { display: flex; align-items: center; gap: 16px; }
+.organ { width: 132px; flex: none; }
+.organ svg { display: block; width: 100%; height: auto; }
+.organ .terr { transition: fill 2600ms ease-out, opacity 2600ms ease-out; opacity: 0; fill: #8d7f7a; }
+.organ[data-dead] .terr { opacity: 0.9; }
+.organ .blk { opacity: 0; transition: opacity 300ms ease-out; }
+.organ[data-blocked] .blk { opacity: 1; }
+.organ[data-blocked] .flowline { stroke-dasharray: 3 4; }
+.organ-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+/* LDL gauge */
+.gauge { position: relative; height: 34px; }
+.gauge .bar { position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04); }
+.gauge .knob { position: absolute; left: calc(var(--p, 0%) - 9px); transition: left 500ms var(--ease-out); top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(60, 30, 20, 0.2), 0 2px 6px rgba(60, 30, 20, 0.2); }
+.gauge .knob::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--text); }
+.gauge .goal { position: absolute; top: 4px; bottom: 4px; width: 0; border-left: 2px dashed var(--text); opacity: 0.55; }
+.scale { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scale span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.scale span.goal-l { color: var(--text); font-weight: 600; }
+
+.lab .sliders { display: flex; flex-direction: column; gap: 12px; }
+.lab .shead { display: flex; align-items: center; gap: 8px; }
+.lab .name { font-weight: 600; }
+.lab .what { color: var(--muted); font-size: 13px; }
+.lab .val { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+.lab .shead .status { min-width: 100px; justify-content: flex-end; }
+
+/* Summary */
+.wrapup { border-top: 1px solid var(--line); padding: 56px 0 64px; }
+.wrapup h2 { margin: 0 0 20px; font-size: 26px; letter-spacing: -0.02em; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.points li { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.points svg { width: 22px; height: 22px; color: var(--blood); }
+.points b { font-size: 15px; }
+.points span { color: var(--muted); }
+@media (min-width: 900px) { .points { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.end { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot { color: var(--muted); font-size: 12px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .artery .p { animation: none; }
+  .mv { animation: none; }
+  .mv.ldl, .mv.hdl { transform: translateX(183px); }
+  .artery .plaque, .artery .shade, .gauge .knob, .progress .ring .fg, [data-slot="segmented-control-indicator"] { transition: none; }
+  .artery .clot, .organ .terr { transition: none; }
+  .artery[data-clog] .heart, .say span, .demo[data-done] h2 .tick { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="g-stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="5" fill="#c9705f"/><rect width="2" height="5" fill="#b65c4c"/></pattern>
+    <linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2420"/><stop offset="0.5" stop-color="#c8443b"/><stop offset="1" stop-color="#9e2420"/></linearGradient>
+    <radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#c0453d"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="1" stop-color="#8f1f1b"/></radialGradient>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="where">
+    <a class="brand" href="/" aria-label="Sehat, semua topik">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3c9c3"/><circle cx="16" cy="16" r="10.5" fill="#d9463f"/><path d="M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z" fill="#f2c14e"/><circle cx="12" cy="19" r="1.8" fill="#ffd08a"/><circle cx="19.5" cy="20.5" r="1.4" fill="#8be3b0"/></svg>
+      Sehat
+    </a>
+      <span class="crumb">Kolesterol</span>
+    </div>
+    <span class="progress" id="progress" style="--done:0">
+      <svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle class="bg" cx="9" cy="9" r="7"/><circle class="fg" cx="9" cy="9" r="7"/></svg>
+      <span><b id="done-count">0</b>/<span id="total-count">6</span> selesai</span>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>Lihat apa yang kolesterol lakukan di <em>pembuluh darahmu</em></h1>
+      <p class="lede">Tujuh animasi kecil. Ketuk dan geser sendiri, tanpa istilah ribet</p>
+      <div class="cta" id="cta"></div>
+    </div>
+    <ol class="index" id="index"></ol>
+    <div class="stage-hero">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="hero-card">
+        <div class="stage" id="hero-art"></div>
+        <div class="legend">
+          <span><i class="dot ldl"></i><b>LDL</b> jahat</span>
+          <span><i class="dot hdl"></i><b>HDL</b> baik</span>
+          <span><i class="dot tg"></i><b>Trigliserida</b> lemak</span>
+          <span><i class="dot pl"></i><b>Plak</b> tumpukan</span>
+        </div>
+        <div class="safe-head"><h2>Angka aman</h2><span class="note">mg/dL</span></div>
+        <div class="safe">
+          <div><span class="k"><i class="dot tot"></i>Total</span><span class="v">&lt; 200</span></div>
+          <div><span class="k"><i class="dot ldl"></i>LDL</span><span class="v">&lt; 100</span></div>
+          <div><span class="k"><i class="dot hdl"></i>HDL</span><span class="v">≥ 40</span></div>
+          <div><span class="k"><i class="dot tg"></i>Trigliserida</span><span class="v">&lt; 150</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l0">
+    <div class="wrap">
+      <h2>Apa itu LDL dan HDL <span class="sub">ketuk salah satu, lihat isi dan tujuannya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l0-art"></div>
+          <div class="spread">
+            <ui-segmented-control aria-label="Jenis partikel" id="l0-pick">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="ldl"><span class="dot ldl"></span>LDL</ui-segmented-control-item>
+              <ui-segmented-control-item value="hdl"><span class="dot hdl"></span>HDL</ui-segmented-control-item>
+            </ui-segmented-control>
+            <span class="status" id="l0-st"></span>
+          </div>
+          <dl class="facts" id="l0-facts"></dl>
+          <p class="say" id="l0-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l1">
+    <div class="wrap">
+      <h2>Menempel dan membersihkan <span class="sub">kirim satu per satu, lihat dindingnya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l1-art"></div>
+          <div class="spread">
+            <div class="row">
+              <ui-button id="l1-ldl"><button class="btn"><span class="dot ldl"></span>Kirim LDL</button></ui-button>
+              <ui-button id="l1-hdl"><button class="btn"><span class="dot hdl"></span>Kirim HDL</button></ui-button>
+            </div>
+            <span class="status" id="l1-st"></span>
+          </div>
+          <p class="say" id="l1-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo lab" id="l2">
+    <div class="wrap">
+      <h2>Baca hasil lab <span class="sub">geser tiap angka hasil lab</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l2-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l2-total">174</span><span class="unit">mg/dL total</span></div>
+            <span class="status" id="l2-st"></span>
+          </div>
+          <p class="formula" id="l2-formula"></p>
+          <div class="sliders" id="l2-sliders"></div>
+          <div class="spread">
+            <span class="note">Contoh</span>
+            <ui-segmented-control aria-label="Contoh" default-value="sehat" id="l2-preset">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="sehat">Sehat</ui-segmented-control-item>
+              <ui-segmented-control-item value="batas">Batas</ui-segmented-control-item>
+              <ui-segmented-control-item value="tinggi">Tinggi</ui-segmented-control-item>
+            </ui-segmented-control>
+          </div>
+          <p class="say" id="l2-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l3">
+    <div class="wrap">
+      <h2>Menumpuk diam-diam <span class="sub">geser umurnya, lihat pembuluhnya menyempit</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="l3-art"></div>
+          <div class="spread">
+            <div class="big"><span class="num" id="l3-age">20</span><span class="unit">tahun</span></div>
+            <ui-segmented-control aria-label="Kadar LDL" default-value="tinggi" id="l3-mode">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="normal">LDL normal</ui-segmented-control-item>
+              <ui-segmented-control-item value="tinggi">LDL tinggi</ui-segmented-control-item>
+            </ui-segmented-control>
+          </div>
+          <ui-slider default-value="20" min="20" max="70" step="1" id="l3-sl" style="--fill: var(--text)">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Umur"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+          <p class="say" id="l3-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="attack">
+    <div class="wrap">
+      <h2>Saat plak pecah <span class="sub">pilih organnya, lalu pecahkan plaknya</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage" id="at-art"></div>
+          <div class="organ-row">
+            <div class="organ" id="at-organ"></div>
+            <div class="organ-info">
+              <span class="status" id="at-st"></span>
+              <div class="big"><span class="num" id="at-min">0</span><span class="unit">menit tanpa darah</span></div>
+            </div>
+          </div>
+          <div class="spread">
+            <ui-segmented-control aria-label="Pembuluh ini menuju" default-value="jantung" id="at-target">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="jantung">Ke jantung</ui-segmented-control-item>
+              <ui-segmented-control-item value="otak">Ke otak</ui-segmented-control-item>
+            </ui-segmented-control>
+            <ui-button id="at-go"><button class="btn primary" id="at-go-label">Pecahkan plak</button></ui-button>
+          </div>
+          <p class="say" id="at-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l4">
+    <div class="wrap">
+      <h2>Peran makanan <span class="sub">isi piringmu, lihat LDL bergeser</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage">
+            <div class="spread">
+              <div class="big"><span class="num" id="l4-num">120</span><span class="unit">mg/dL LDL</span></div>
+              <span class="status" id="l4-st"></span>
+            </div>
+            <div class="gauge" id="l4-gauge"></div>
+            <div class="scale" id="l4-scale"></div>
+          </div>
+          <ui-toggle-group multiple class="chips" aria-label="Makanan" id="l4-food"></ui-toggle-group>
+          <p class="say" id="l4-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="l5">
+    <div class="wrap">
+      <h2>Cara menurunkan <span class="sub">centang yang kamu lakukan</span><span class="tick-slot"></span></h2>
+      <div class="cols">
+        <div class="card">
+          <div class="stage">
+            <div class="spread">
+              <div class="big"><span class="num" id="l5-num">190</span><span class="unit">mg/dL LDL</span></div>
+              <span class="status" id="l5-st"></span>
+            </div>
+            <div class="gauge" id="l5-gauge"></div>
+            <div class="scale" id="l5-scale"></div>
+          </div>
+          <ui-toggle-group multiple orientation="vertical" class="checks" aria-label="Langkah" id="l5-steps"></ui-toggle-group>
+          <p class="say" id="l5-say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrapup">
+    <div class="wrap">
+      <h2>Ringkasnya</h2>
+      <ul class="points" id="points"></ul>
+      <div class="end">
+        <p class="foot">Angka perkiraan untuk belajar. Bukan pengganti dokter.</p>
+        <a class="btn" href="#top">Kembali ke atas</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script data-cfasync="false">
+const I = {
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 2v5"/><path d="M6 12l3-4 4-1 3 4 3 1"/>',
+  scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9a5 5 0 0 1 8 0"/><path d="m12 9 1.5-2"/>',
+  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  circleCheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  tap: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  flask: '<path d="M9 3h6"/><path d="M10 3v6L4.3 18.5A2 2 0 0 0 6 21.5h12a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/>',
+  silent: '<path d="M2 12h4l2-5 4 10 2-5h8"/>',
+};
+const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+
+const lessons = [['l0', 'Apa itu LDL dan HDL'], ['l1', 'Menempel dan membersihkan'], ['l2', 'Baca hasil lab'], ['l3', 'Menumpuk diam-diam'], ['attack', 'Saat plak pecah'], ['l4', 'Peran makanan'], ['l5', 'Cara menurunkan']];
+$('#total-count').textContent = lessons.length;
+$('#progress').style.setProperty('--total', lessons.length);
+$('#cta').innerHTML = `<a class="btn primary" href="#l1">Mulai ${icon('arrowDown')}</a>`;
+$('#index').innerHTML = lessons.map(([id, t], i) => `<li data-id="${id}"><a href="#${id}"><span class="n">0${i + 1}</span><span class="t">${t}</span><span class="s"></span></a></li>`).join('');
+document.querySelectorAll('.tick-slot').forEach((el) => { el.outerHTML = icon('circleCheck', 'tick'); });
+$('#points').innerHTML = [
+  ['silent', 'Tidak terasa', 'Plak tumbuh tanpa gejala. Cek darah minimal setahun sekali setelah umur 40'],
+  ['flask', 'Baca LDL dan HDL', 'Bukan cuma total. LDL di bawah 100, HDL di atas 40'],
+  ['pill', 'Tinggi perlu dokter', 'Gaya hidup membantu, tapi angka tinggi sering perlu obat'],
+].map(([ic, t, d]) => `<li>${icon(ic)}<b>${t}</b><span>${d}</span></li>`).join('');
+
+const done = new Set();
+function markDone(id) {
+  if (done.has(id)) return;
+  done.add(id);
+  $('#' + id).toggleAttribute('data-done', true);
+  const li = $(`#index li[data-id="${id}"]`);
+  li.toggleAttribute('data-done', true);
+  li.querySelector('.s').innerHTML = `${icon('check')}Selesai`;
+  $('#done-count').textContent = done.size;
+  $('#progress').style.setProperty('--done', done.size);
+}
+
+const rules = {
+  total: (v) => v < 200 ? ['ok', 'Normal'] : v < 240 ? ['warn', 'Batas'] : ['bad', 'Tinggi'],
+  ldl: (v) => v < 100 ? ['ok', 'Optimal'] : v < 130 ? ['ok', 'Cukup baik'] : v < 160 ? ['warn', 'Batas'] : v < 190 ? ['bad', 'Tinggi'] : ['bad', 'Sangat tinggi'],
+  hdl: (v) => v < 40 ? ['bad', 'Rendah'] : v < 60 ? ['ok', 'Normal'] : ['ok', 'Bagus'],
+  tg: (v) => v < 150 ? ['ok', 'Normal'] : v < 200 ? ['warn', 'Batas'] : v < 500 ? ['bad', 'Tinggi'] : ['bad', 'Sangat tinggi'],
+};
+const fillFor = { ok: 'var(--ok)', warn: 'var(--ldl)', bad: 'var(--bad)' };
+const setStatus = (el, [k, label]) => { el.className = 'status ' + k; el.textContent = label; };
+function say(el, html, kind = 'tap') {
+  if (el.dataset.html === html) return;
+  el.dataset.html = html;
+  el.dataset.kind = kind;
+  el.innerHTML = `${icon(kind === 'done' ? 'circleCheck' : 'tap')}<span>${html}</span>`;
+}
+
+// Seeded positions so every load looks the same.
+const shapes = {
+  rbc: '<ellipse rx="7.5" ry="5" fill="url(#g-rbc)"/>',
+  ldl: '<circle r="3.6" fill="#e8a33d" stroke="#b8741c" stroke-width=".8"/>',
+  hdl: '<circle r="2.6" fill="#4bb27a" stroke="#2c7c51" stroke-width=".8"/>',
+  tg: '<circle r="4.4" fill="#8fb6ea" fill-opacity=".9" stroke="#3a6fb8" stroke-width=".8"/>',
+  plt: '<circle r="1.3" fill="#f0a3a0"/>',
+};
+function particles(kinds) {
+  let seed = 3;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [];
+  kinds.forEach(([kind, n]) => {
+    for (let i = 0; i < n; i++) {
+      const cy = 80 + rnd() * 76;
+      const delay = -(rnd() * 6.5).toFixed(2);
+      out.push(`<g class="p ${kind}" style="animation-delay:${delay}s"><g transform="translate(0 ${cy.toFixed(1)})">${shapes[kind]}</g></g>`);
+    }
+  });
+  return out.join('');
+}
+
+// A textbook cutaway: three wall layers, plaque that grows under the inner lining, labels that appear with it.
+function artery(id, { heart = false, kinds = [['ldl', 5], ['hdl', 3]], build = 0 } = {}) {
+  kinds = [['rbc', 13], ['plt', 8], ...kinds];
+  const w = heart ? 412 : 360;
+  return `<svg class="artery" id="${id}" viewBox="0 0 ${w} 236" style="--build:${build}" role="img" aria-label="Potongan pembuluh darah">
+    <defs><clipPath id="${id}-lumen"><rect x="0" y="71" width="360" height="94"/></clipPath></defs>
+    <rect x="0" y="36" width="360" height="16" fill="#ecc3b4"/><rect x="0" y="52" width="360" height="15" fill="url(#g-stripe)"/><rect x="0" y="67" width="360" height="4" fill="#f7ddd5"/>
+    <rect x="0" y="71" width="360" height="94" fill="url(#g-lumen)"/>
+    <rect x="0" y="165" width="360" height="4" fill="#f7ddd5"/><rect x="0" y="169" width="360" height="15" fill="url(#g-stripe)"/><rect x="0" y="184" width="360" height="16" fill="#ecc3b4"/>
+    <g clip-path="url(#${id}-lumen)">${particles(kinds)}<g class="shots"></g><rect class="shade" x="272" y="71" width="88" height="94"/></g>
+    <g class="plaque t">
+      <path d="M96 67C126 67 138 132 184 134C230 136 242 67 274 67Z" fill="#f0c35a"/>
+      <path d="M150 92l8 3M176 102l7-2M200 90l6 4M168 118l8 1M214 108l5 3" stroke="#c48d1f" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="132" cy="84" r="4.5" fill="#f7dc94" stroke="#d9a63a" stroke-width=".8" vector-effect="non-scaling-stroke"/><circle cx="236" cy="86" r="4" fill="#f7dc94" stroke="#d9a63a" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+      <path d="M96 67C126 67 138 132 184 134C230 136 242 67 274 67" fill="none" stroke="#f7ddd5" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g class="plaque b">
+      <path d="M150 165C166 165 172 140 198 139C224 138 230 165 246 165Z" fill="#f0c35a"/>
+      <path d="M150 165C166 165 172 140 198 139C224 138 230 165 246 165" fill="none" stroke="#f7ddd5" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    </g>
+    <path class="lead" d="M30 24V40"/><text class="lbl" x="6" y="18">Lapisan luar</text>
+    <path class="lead" d="M88 24V58"/><text class="lbl" x="78" y="18">Otot</text>
+    <path class="lead" d="M40 212V166"/><text class="lbl" x="6" y="224">Lapisan dalam</text>
+    <path class="lead" d="M318 212V130"/><text class="lbl" x="276" y="224">Aliran darah</text>
+    <g class="tag core"><path class="lead" d="M186 24V67"/><text class="lbl" x="160" y="18">Inti lemak</text></g>
+    <g class="tag cap"><path class="lead" d="M258 24V67"/><text class="lbl" x="232" y="18">Penutup plak</text></g>
+    ${heart ? `<g transform="translate(372 100) scale(1.5)"><g class="heart">${I.heart}</g></g>` : ''}
+  </svg>`;
+}
+
+function setBuild(art, v) {
+  art.style.setProperty('--build', v);
+  const core = art.querySelector('.tag.core'), cap = art.querySelector('.tag.cap');
+  core.toggleAttribute('data-on', v > 0.25);
+  cap.toggleAttribute('data-on', v > 0.45);
+  core.querySelector('path').setAttribute('d', `M186 24V${(67 + 50 * Math.min(v, 1)).toFixed(1)}`);
+  cap.querySelector('path').setAttribute('d', `M258 24V${(67 + 12 * Math.min(v, 1)).toFixed(1)}`);
+}
+
+// One-shot motion on an SVG element; `hit` runs at the impact point of the path.
+function shoot(node, frames, ms, hitAt, hit) {
+  if (reduced) { node.remove(); hit(); return; }
+  node.animate(frames, { duration: ms, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }).onfinish = () => node.remove();
+  setTimeout(hit, ms * hitAt);
+}
+
+function gauge(root, scaleEl, { min, max, goal }) {
+  const pct = (v) => (clamp(v, min, max) - min) / (max - min) * 100;
+  const stops = [[min, '#3fae6e'], [100, '#3fae6e'], [130, '#9cc95a'], [160, '#f0a83a'], [190, '#e2603d'], [max, '#c62828']];
+  root.innerHTML = `<div class="bar" style="background:linear-gradient(90deg, ${stops.map(([v, c]) => `${c} ${pct(v).toFixed(1)}%`).join(', ')})"></div>
+    ${goal ? `<span class="goal" style="left:${pct(goal)}%"></span>` : ''}
+    <span class="knob"></span>`;
+  scaleEl.innerHTML = [100, 130, 160, 190].filter((v) => v > min && v < max)
+    .map((v) => `<span class="${v === goal ? 'goal-l' : ''}" style="left:${pct(v)}%">${v === goal ? 'target ' + v : v}</span>`).join('');
+  const knob = root.querySelector('.knob');
+  return (v) => knob.style.setProperty('--p', pct(v).toFixed(2) + '%');
+}
+
+/* Hero */
+$('#hero-art').innerHTML = artery('a0', { kinds: [['ldl', 6], ['hdl', 4], ['tg', 4]] });
+setBuild($('#a0'), 0.5);
+
+/* 0. What LDL and HDL are: cholesterol rides in particles; LDL delivers, HDL brings it back */
+(() => {
+  const drops = (n, R, seed) => {
+    const rnd = (() => { let x = seed; return () => (x = (x * 9301 + 49297) % 233280) / 233280; })();
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (R - 7);
+      out += `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${(3.4 + rnd() * 1.6).toFixed(1)}" fill="#f2c14e" stroke="#d6a21f" stroke-width=".6"/>`;
+    }
+    return out;
+  };
+  const ldlMover = '<circle r="8" fill="#e0851a"/><circle cx="-2.6" cy="-2" r="2.2" fill="#ffe08a"/><circle cx="2.6" cy="1.4" r="2.2" fill="#ffe08a"/><circle cx="-0.8" cy="3.2" r="1.8" fill="#ffe08a"/>';
+  const hdlMover = '<circle r="5.5" fill="#22a061"/><circle r="2" fill="#ffe08a"/>';
+  $('#l0-art').innerHTML = `<svg class="route" id="l0-route" viewBox="0 0 360 236" role="img" aria-label="LDL mengantar kolesterol dari hati ke pembuluh, HDL membawanya kembali ke hati">
+    <path d="M14 54C14 36 30 26 52 26H76C86 26 92 32 92 40C92 60 72 72 52 86C42 94 32 96 26 90C18 82 14 68 14 54Z" fill="#b5524a"/>
+    <path d="M30 44C38 36 52 34 64 36" fill="none" stroke="#d27a70" stroke-width="3" stroke-linecap="round"/>
+    <text class="lbl strong" x="40" y="114">Hati</text>
+    <rect x="278" y="28" width="74" height="70" rx="6" fill="#ecc3b4"/><rect x="278" y="42" width="74" height="42" fill="#c8443b"/>
+    <path d="M292 42C300 42 304 54 315 54S330 42 338 42Z" fill="#f0c35a"/>
+    <text class="lbl strong" x="285" y="114">Pembuluh</text>
+    <g class="lane ldl">
+      <path d="M100 46H266" stroke="#e8c9a3" stroke-width="2" stroke-dasharray="5 5"/><path d="M262 41l7 5-7 5" fill="none" stroke="#e0851a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="lbl" x="134" y="32" style="fill: var(--ldl-text)">LDL mengantar</text>
+      ${[0, 1.2, 2.4].map((d) => `<g class="mv ldl" style="animation-delay:-${d}s"><g transform="translate(0 46)">${ldlMover}</g></g>`).join('')}
+    </g>
+    <g class="lane hdl">
+      <path d="M100 80H266" stroke="#b9e2c9" stroke-width="2" stroke-dasharray="5 5"/><path d="M104 75l-7 5 7 5" fill="none" stroke="#22a061" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="lbl" x="134" y="102" style="fill: var(--hdl-text)">HDL menjemput pulang</text>
+      ${[0, 1.2, 2.4].map((d) => `<g class="mv hdl" style="animation-delay:-${d}s"><g transform="translate(0 80)">${hdlMover}</g></g>`).join('')}
+    </g>
+    <path d="M0 132H360" stroke="rgba(60,30,20,.09)"/>
+    <g class="zoom ldl">
+      <circle cx="96" cy="180" r="40" fill="#fdeacb" stroke="#e0851a" stroke-width="2.5"/>
+      <path d="M62 160A40 40 0 0 1 96 140" fill="none" stroke="#9a5a12" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(96 180)">${drops(16, 40, 4)}</g>
+      <text class="lbl" x="96" y="232" text-anchor="middle"><tspan class="strong-t">LDL</tspan> besar, isinya lemak</text>
+    </g>
+    <g class="zoom hdl">
+      <circle cx="268" cy="180" r="24" fill="#dcf3e5" stroke="#22a061" stroke-width="7"/>
+      <g transform="translate(268 180)">${drops(3, 22, 9)}</g>
+      <text class="lbl" x="268" y="232" text-anchor="middle"><tspan class="strong-t">HDL</tspan> kecil, padat protein</text>
+    </g>
+  </svg>`;
+  const route = $('#l0-route');
+  const info = {
+    ldl: { st: ['bad', 'Jahat'], facts: [['Kepanjangan', 'Low-Density Lipoprotein'], ['Tugas', 'Mengantar kolesterol dari hati ke seluruh tubuh'], ['Kalau berlebih', 'Menempel di dinding pembuluh, jadi plak']] },
+    hdl: { st: ['ok', 'Baik'], facts: [['Kepanjangan', 'High-Density Lipoprotein'], ['Tugas', 'Menjemput kolesterol berlebih, bawa pulang ke hati'], ['Kalau tinggi', 'Pembuluh lebih bersih']] },
+  };
+  const seen = new Set();
+  function render(pick) {
+    if (pick) route.dataset.pick = pick;
+    const st = $('#l0-st');
+    if (pick) setStatus(st, info[pick].st); else { st.className = 'status'; st.textContent = ''; }
+    $('#l0-facts').innerHTML = pick ? info[pick].facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') : '';
+    const line = $('#l0-say');
+    if (!pick) say(line, 'Kolesterol itu lemak, tidak larut di darah. Ia naik partikel pembawa. Ketuk <b class="ldl">LDL</b>');
+    else if (seen.size < 2) say(line, pick === 'ldl' ? 'Partikel besar dan ringan karena isinya lemak. Sekarang ketuk <b class="hdl">HDL</b>' : 'Partikel kecil dan padat karena banyak protein. Sekarang ketuk <b class="ldl">LDL</b>');
+    else { say(line, '<b class="ldl">LDL</b> mengantar, <b class="hdl">HDL</b> menjemput pulang. Angka di lab menghitung kolesterol di masing-masing', 'done'); markDone('l0'); }
+  }
+  $('#l0-pick').addEventListener('valuechange', (e) => { seen.add(e.detail.value); render(e.detail.value); });
+  render(null);
+})();
+
+/* 1. Two kinds: send LDL, it sticks; send HDL, it carries plaque away */
+(() => {
+  $('#l1-art').innerHTML = artery('a1');
+  const art = $('#a1');
+  const shots = art.querySelector('.shots');
+  let build = 0, peak = 0;
+  const level = () => build < 0.15 ? ['ok', 'Bersih'] : build < 0.6 ? ['warn', 'Plak tipis'] : ['bad', 'Plak tebal'];
+  const render = () => {
+    setBuild(art, build);
+    setStatus($('#l1-st'), level());
+    const line = $('#l1-say');
+    if (peak < 0.6) say(line, build === 0 ? 'Ketuk <b class="ldl">Kirim LDL</b> beberapa kali' : '<b class="ldl">LDL</b> menempel di dinding dan jadi plak. Kirim lagi');
+    else if (build >= 0.6) say(line, 'Plaknya menebal. Sekarang ketuk <b class="hdl">Kirim HDL</b>');
+    else if (build > 0.15) say(line, '<b class="hdl">HDL</b> mengangkut kolesterol balik ke hati. Terus kirim');
+    else { say(line, 'Bersih lagi. Makanya <b class="ldl">LDL</b> disebut jahat dan <b class="hdl">HDL</b> baik', 'done'); markDone('l1'); }
+  };
+  const svg = (tag, attrs, parent) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  };
+  // LDL rides the flow, then slips under the lining into the plaque.
+  const sendLdl = (hit) => {
+    const y = 71 + 62 * build;
+    const c = svg('circle', { r: 4.4, fill: '#e8a33d', stroke: '#b8741c', 'stroke-width': 0.8 }, shots);
+    shoot(c, [
+      { transform: 'translate(-10px, 120px)' },
+      { transform: `translate(180px, ${y + 6}px)`, offset: 0.7 },
+      { transform: `translate(184px, ${y - 10}px) scale(0.6)`, opacity: 0.6, offset: 0.9 },
+      { transform: `translate(186px, ${y - 16}px) scale(0.3)`, opacity: 0 },
+    ], 1000, 0.85, hit);
+  };
+  // HDL touches the plaque, picks up a bit of fat and carries it off.
+  const sendHdl = (hit) => {
+    const y = 71 + 62 * build;
+    const g = svg('g', {}, shots);
+    const bit = svg('circle', { r: 3.2, cy: -6, fill: '#f0c35a', opacity: 0 }, g);
+    svg('circle', { r: 3.2, fill: '#4bb27a', stroke: '#2c7c51', 'stroke-width': 0.8 }, g);
+    shoot(g, [
+      { transform: 'translate(-10px, 130px)' },
+      { transform: `translate(184px, ${y + 4}px)`, offset: 0.5 },
+      { transform: 'translate(370px, 128px)' },
+    ], 1500, 0.5, hit);
+    if (!reduced) bit.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.53 }, { opacity: 1 }], { duration: 1500, fill: 'forwards' });
+  };
+  $('#l1-ldl').addEventListener('action', () => sendLdl(() => {
+    build = Math.min(1, +(build + 0.2).toFixed(2)); peak = Math.max(peak, build);
+    render();
+  }));
+  $('#l1-hdl').addEventListener('action', () => sendHdl(() => {
+    build = Math.max(0, +(build - 0.2).toFixed(2));
+    render();
+  }));
+  render();
+})();
+
+/* 2. Read a lab result: three sliders drive the total and the vessel */
+(() => {
+  $('#l2-art').innerHTML = artery('a2', { kinds: [['ldl', 12], ['hdl', 8], ['tg', 10]] });
+  const art = $('#a2');
+  const defs = [
+    { key: 'ldl', name: 'LDL', what: 'jahat', min: 50, max: 300, step: 5 },
+    { key: 'hdl', name: 'HDL', what: 'baik', min: 20, max: 100, step: 1 },
+    { key: 'tg', name: 'Trigliserida', what: 'lemak', min: 50, max: 600, step: 5 },
+  ];
+  const presets = { sehat: { ldl: 90, hdl: 60, tg: 120 }, batas: { ldl: 140, hdl: 45, tg: 180 }, tinggi: { ldl: 240, hdl: 45, tg: 275 } };
+  const val = { ...presets.sehat };
+  $('#l2-sliders').innerHTML = defs.map((d) => `
+    <div class="srow">
+      <div class="shead"><span class="dot ${d.key}"></span><span class="name">${d.name}</span><span class="what">${d.what}</span><span class="val" id="l2-${d.key}-v"></span><span class="status" id="l2-${d.key}-s"></span></div>
+      <ui-slider default-value="${val[d.key]}" min="${d.min}" max="${d.max}" step="${d.step}" id="l2-${d.key}">
+        <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="${d.name}"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+      </ui-slider>
+    </div>`).join('');
+  const hints = {
+    start: 'Naikkan <b class="ldl">LDL</b>, lihat plaknya',
+    ldl: 'Sekarang naikkan <b class="hdl">HDL</b>, plaknya menyusut',
+    hdl: 'Naikkan <b class="tg">trigliserida</b>, lihat totalnya ikut naik',
+  };
+  const order = ['start', 'ldl', 'hdl', 'tg'];
+  let step = 0;
+  const ps = { ldl: art.querySelectorAll('.p.ldl'), hdl: art.querySelectorAll('.p.hdl'), tg: art.querySelectorAll('.p.tg') };
+  const show = (key, n) => ps[key].forEach((p, i) => p.toggleAttribute('data-off', i >= n));
+  function render() {
+    defs.forEach((d) => {
+      const r = rules[d.key](val[d.key]);
+      $(`#l2-${d.key}-v`).textContent = val[d.key];
+      setStatus($(`#l2-${d.key}-s`), r);
+      $(`#l2-${d.key}`).style.setProperty('--fill', d.key === 'hdl' ? 'var(--hdl)' : fillFor[r[0]]);
+    });
+    const total = Math.round(val.ldl + val.hdl + val.tg / 5);
+    $('#l2-total').textContent = total;
+    setStatus($('#l2-st'), rules.total(total));
+    $('#l2-formula').innerHTML = `LDL ${val.ldl} + HDL ${val.hdl} + trigliserida ${val.tg} ÷ 5 = <b>${total}</b>`;
+    const risk = clamp((val.ldl - 90) / 160, 0, 1) * (1 - clamp((val.hdl - 40) / 40, 0, 0.6));
+    setBuild(art, +risk.toFixed(3));
+    show('ldl', Math.round(2 + (val.ldl - 50) / 250 * 10));
+    show('hdl', Math.round(1 + (val.hdl - 20) / 80 * 7));
+    show('tg', Math.round(1 + (val.tg - 50) / 550 * 9));
+    if (order[step] === 'tg') { say($('#l2-say'), 'Itu cara lab menghitung total. Coba contoh di atas', 'done'); markDone('l2'); }
+    else say($('#l2-say'), hints[order[step]]);
+  }
+  defs.forEach((d) => $(`#l2-${d.key}`).addEventListener('valuechange', (e) => {
+    val[d.key] = e.detail.value;
+    if (order[step + 1] === d.key) step++;
+    render();
+  }));
+  $('#l2-preset').addEventListener('valuechange', (e) => {
+    Object.assign(val, presets[e.detail.value]);
+    defs.forEach((d) => { $(`#l2-${d.key}`).value = val[d.key]; });
+    render();
+  });
+  render();
+})();
+
+/* 3. Silent build-up: age slider, normal vs high LDL */
+(() => {
+  $('#l3-art').innerHTML = artery('a3', { heart: true });
+  const art = $('#a3');
+  let mode = 'tinggi', age = 20, sawClog = false;
+  function render() {
+    const build = mode === 'tinggi' ? clamp((age - 20) / 38, 0, 1.05) : clamp((age - 30) / 40, 0, 1) * 0.3;
+    setBuild(art, +build.toFixed(3));
+    const clog = build >= 1;
+    art.toggleAttribute('data-clog', clog);
+    if (clog) sawClog = true;
+    $('#l3-age').textContent = age;
+    const line = $('#l3-say');
+    if (clog) say(line, 'Baru terasa di sini: <b class="bad">serangan jantung</b> atau <b class="bad">stroke</b>. Sekarang pilih LDL normal');
+    else if (mode === 'normal' && sawClog) { say(line, 'Dengan LDL normal, plaknya tetap tipis sampai tua', 'done'); markDone('l3'); }
+    else if (mode === 'normal') say(line, 'LDL normal: plaknya tetap tipis. Coba LDL tinggi');
+    else if (age === 20) say(line, 'Geser umurnya pelan-pelan ke kanan');
+    else say(line, 'Plak menebal tanpa gejala. Terus geser');
+  }
+  $('#l3-sl').addEventListener('valuechange', (e) => { age = e.detail.value; render(); });
+  $('#l3-mode').addEventListener('valuechange', (e) => { mode = e.detail.value; render(); });
+  render();
+})();
+
+/* 3b. Rupture: plaque cracks, a clot seals the vessel, the organ behind it loses blood */
+(() => {
+  $('#at-art').innerHTML = artery('a5');
+  const art = $('#a5');
+  const B = 0.85, capY = 67 + 67 * B;
+  art.querySelector('.shots').insertAdjacentHTML('beforebegin', `
+    <g class="clot">
+      <ellipse cx="188" cy="130" rx="48" ry="40" fill="#5e1412"/>
+      <path d="M150 112l70 30M156 146l64-36M170 100l10 62M200 98l-6 64M146 128h84" stroke="#d99a96" stroke-width=".9" opacity=".75"/>
+      <ellipse cx="168" cy="122" rx="6" ry="4" fill="#9e2a24"/><ellipse cx="206" cy="140" rx="6" ry="4" fill="#9e2a24"/><ellipse cx="190" cy="150" rx="5" ry="3.5" fill="#9e2a24"/>
+      <circle cx="180" cy="138" r="1.6" fill="#f0a3a0"/><circle cx="200" cy="120" r="1.6" fill="#f0a3a0"/><circle cx="174" cy="148" r="1.4" fill="#f0a3a0"/>
+    </g>`);
+  art.insertAdjacentHTML('beforeend', `<path class="crack" d="M172 ${capY - 2}l5 6 5-7 5 7 5-6 5 6" fill="none" stroke="#7a2a1a" stroke-width="1.6" stroke-linejoin="round"/>`);
+  setBuild(art, B);
+  const organs = {
+    jantung: `<svg viewBox="0 0 160 140" role="img" aria-label="Jantung">
+      <defs><clipPath id="at-hc"><path d="M80 40C70 26 46 24 36 40C24 58 30 82 48 102C60 116 72 126 82 134C96 122 114 106 124 88C136 66 132 42 116 34C102 28 88 32 80 40Z"/></clipPath></defs>
+      <path d="M86 36C86 16 104 8 118 18" fill="none" stroke="#c9705f" stroke-width="11" stroke-linecap="round"/>
+      <path d="M68 38V16" stroke="#d98a7a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M80 40C70 26 46 24 36 40C24 58 30 82 48 102C60 116 72 126 82 134C96 122 114 106 124 88C136 66 132 42 116 34C102 28 88 32 80 40Z" fill="#e48a7c" stroke="#b65c4c" stroke-width="1.5"/>
+      <g clip-path="url(#at-hc)"><ellipse class="terr" cx="62" cy="104" rx="36" ry="32"/></g>
+      <path class="flowline" d="M86 42C82 62 76 82 66 104M78 72C66 78 56 86 48 98" fill="none" stroke="#b8322c" stroke-width="3" stroke-linecap="round"/>
+      <circle class="blk" cx="84" cy="56" r="4.5" fill="#5e1412" stroke="#fff" stroke-width="1.2"/>
+    </svg>`,
+    otak: `<svg viewBox="0 0 160 140" role="img" aria-label="Otak">
+      <defs><clipPath id="at-bc"><path d="M30 78C24 48 50 24 84 24C118 22 142 44 140 72C140 92 126 104 108 104C100 114 82 116 70 108C52 112 34 100 30 78Z"/></clipPath></defs>
+      <path d="M96 108C98 120 100 128 98 138" stroke="#d9a19c" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M104 104C112 122 134 120 138 102C130 96 116 96 104 104Z" fill="#e9b3ae" stroke="#c98d88" stroke-width="1.5"/>
+      <path d="M30 78C24 48 50 24 84 24C118 22 142 44 140 72C140 92 126 104 108 104C100 114 82 116 70 108C52 112 34 100 30 78Z" fill="#f2c4c0" stroke="#c98d88" stroke-width="1.5"/>
+      <g clip-path="url(#at-bc)"><ellipse class="terr" cx="96" cy="64" rx="34" ry="26"/></g>
+      <path d="M50 50C60 44 70 52 78 46M44 74C56 68 64 78 76 72M88 38C98 48 110 40 120 48M94 72C106 66 114 76 126 70M60 94C70 88 82 96 92 90" fill="none" stroke="#d9a19c" stroke-width="2" stroke-linecap="round"/>
+      <path class="flowline" d="M98 132C96 114 92 98 88 86C86 78 92 68 104 62M88 86C76 82 66 72 60 62" fill="none" stroke="#b8322c" stroke-width="2.6" stroke-linecap="round"/>
+      <circle class="blk" cx="89" cy="90" r="4.5" fill="#5e1412" stroke="#fff" stroke-width="1.2"/>
+    </svg>`,
+  };
+  const organ = $('#at-organ');
+  let target = 'jantung', phase = 'idle', timers = [], seen = new Set();
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const later = (ms, fn) => timers.push(setTimeout(fn, reduced ? 0 : ms));
+  function reset() {
+    clear();
+    phase = 'idle';
+    ['data-crack', 'data-clot', 'data-stopped', 'data-clog'].forEach((a) => art.removeAttribute(a));
+    organ.innerHTML = organs[target];
+    organ.removeAttribute('data-dead'); organ.removeAttribute('data-blocked');
+    $('#at-min').textContent = 0;
+    $('#at-go-label').textContent = 'Pecahkan plak';
+    setStatus($('#at-st'), ['warn', 'Plak tebal, belum pecah']);
+    say($('#at-say'), `Pembuluh ini menuju ${target === 'jantung' ? 'jantung' : 'otak'}. Ketuk <b>Pecahkan plak</b>`);
+  }
+  function countMinutes() {
+    const start = performance.now(), ms = reduced ? 1 : 2600;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / ms);
+      $('#at-min').textContent = Math.round(30 * k);
+      if (k < 1 && phase === 'dead') requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function rupture() {
+    phase = 'running';
+    $('#at-go-label').textContent = 'Ulangi';
+    art.setAttribute('data-crack', '');
+    setStatus($('#at-st'), ['bad', 'Plak pecah']);
+    say($('#at-say'), 'Penutup plak robek. Keping darah datang menambal dan jadi gumpalan');
+    later(500, () => { art.setAttribute('data-clot', ''); });
+    later(1300, () => {
+      art.setAttribute('data-stopped', ''); art.setAttribute('data-clog', '');
+      organ.setAttribute('data-blocked', '');
+      setStatus($('#at-st'), ['bad', 'Tersumbat total']);
+      say($('#at-say'), 'Gumpalan menutup pembuluh. Darah berhenti mengalir');
+    });
+    later(2300, () => {
+      phase = 'dead';
+      organ.setAttribute('data-dead', '');
+      countMinutes();
+      seen.add(target);
+      if (target === 'jantung') {
+        setStatus($('#at-st'), ['bad', 'Serangan jantung']);
+        say($('#at-say'), `Otot jantung mati tanpa darah: <b class="bad">serangan jantung</b>. Nyeri dada seperti ditindih? Segera ke IGD${seen.has('otak') ? '' : '. Coba juga ke otak'}`, seen.size === 2 ? 'done' : 'tap');
+      } else {
+        setStatus($('#at-st'), ['bad', 'Stroke']);
+        say($('#at-say'), `Sel otak mati tanpa darah: <b class="bad">stroke</b>. Wajah mencong, lengan lemah, bicara pelo? Segera ke IGD${seen.has('jantung') ? '' : '. Coba juga ke jantung'}`, seen.size === 2 ? 'done' : 'tap');
+      }
+      if (seen.size === 2) markDone('attack');
+    });
+  }
+  $('#at-go').addEventListener('action', () => (phase === 'idle' ? rupture() : reset()));
+  $('#at-target').addEventListener('valuechange', (e) => { target = e.detail.value; reset(); });
+  reset();
+})();
+
+/* 4. Food: toggles nudge LDL a little */
+(() => {
+  const foods = [
+    ['goreng', 'Gorengan', 12], ['santan', 'Santan', 8], ['jeroan', 'Jeroan', 6], ['daging', 'Daging berlemak', 8],
+    ['oat', 'Oat', -6], ['sayur', 'Sayur dan buah', -5], ['kacang', 'Kacang', -5],
+  ];
+  const base = 120;
+  const group = $('#l4-food');
+  group.innerHTML = foods.map(([v, label, d]) => `<ui-toggle value="${v}"><button class="chip">${icon(d > 0 ? 'up' : 'down', d > 0 ? 'up' : 'down')}${label}</button></ui-toggle>`).join('');
+  const move = gauge($('#l4-gauge'), $('#l4-scale'), { min: 70, max: 200 });
+  let picked = [];
+  function render() {
+    const v = base + picked.reduce((s, k) => s + foods.find((f) => f[0] === k)[2], 0);
+    $('#l4-num').textContent = v;
+    setStatus($('#l4-st'), rules.ldl(v));
+    move(v);
+    const line = $('#l4-say');
+    if (!picked.length) say(line, 'Ketuk makanan yang sering kamu makan');
+    else if (picked.length < 3) say(line, 'Pilih beberapa lagi, lihat angkanya bergeser');
+    else { say(line, 'Makanan cuma menggeser sedikit. Sekitar 80% kolesterol dibuat hati sendiri', 'done'); markDone('l4'); }
+  }
+  group.addEventListener('valuechange', (e) => { picked = e.detail.value; render(); });
+  render();
+})();
+
+/* 5. Lowering LDL: lifestyle helps, medicine does the heavy lifting */
+(() => {
+  const steps = [
+    ['lemak', 'food', 'Kurangi gorengan dan santan', 0.08],
+    ['serat', 'leaf', 'Tambah serat: oat, sayur, kacang', 0.05],
+    ['gerak', 'walk', 'Olahraga 150 menit seminggu', 0.05],
+    ['berat', 'scale', 'Turunkan berat badan', 0.05],
+    ['obat', 'pill', 'Obat dari dokter (statin)', 0.4],
+  ];
+  const base = 190, goal = 100;
+  const group = $('#l5-steps');
+  group.innerHTML = steps.map(([v, ic, t, cut]) => `<ui-toggle value="${v}"><button class="check-row${v === 'obat' ? ' med' : ''}">${icon(ic, 'ic')}<span>${t}</span><span class="cut">−${Math.round(cut * 100)}%</span><span class="box">${icon('check')}</span></button></ui-toggle>`).join('');
+  const move = gauge($('#l5-gauge'), $('#l5-scale'), { min: 70, max: 210, goal });
+  let picked = [];
+  function render() {
+    const v = Math.round(picked.reduce((acc, k) => acc * (1 - steps.find((x) => x[0] === k)[3]), base));
+    $('#l5-num').textContent = v;
+    setStatus($('#l5-st'), rules.ldl(v));
+    move(v);
+    const life = steps.filter((s) => s[0] !== 'obat').every((s) => picked.includes(s[0]));
+    const med = picked.includes('obat');
+    const line = $('#l5-say');
+    if (!picked.length) say(line, 'Mulai dari LDL 190. Centang dari atas, garis putus-putus itu target');
+    else if (med && v < goal) { say(line, 'Target tercapai. Angka tinggi biasanya butuh obat, bukan diet saja', 'done'); markDone('l5'); }
+    else if (med) say(line, 'Obat menurunkan paling banyak. Tambah gaya hidup sampai lewat target');
+    else if (life) say(line, `Semua gaya hidup: ${v}. Turun, tapi masih di atas target. Sekarang centang obat`);
+    else say(line, 'Tiap langkah menurunkan sedikit. Centang lagi');
+  }
+  group.addEventListener('valuechange', (e) => { picked = e.detail.value; render(); });
+  render();
+})();
+
+// Stop the blood flow in places that are off screen.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-paused', !e.isIntersecting)));
+document.querySelectorAll('.demo, .hero').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

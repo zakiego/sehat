@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sehat</title>
+<meta name="description" content="Pahami tubuhmu lewat animasi yang bisa diketuk: angka hasil cek, cara kerja organ, penyakit umum dan gizi" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#f6f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3c9c3'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23d9463f'/%3E%3Cpath d='M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z' fill='%23f2c14e'/%3E%3C/svg%3E" />
+<style>
+:root {
+  --canvas: #f6f1ec; --surface: #fff; --stage: #fbf6f3;
+  --line: rgba(60, 30, 20, 0.09); --line-strong: rgba(60, 30, 20, 0.16);
+  --text: #1c1715; --muted: #6e6460; --faint: #a99d97; --blood: #d9463f;
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(60, 30, 20, 0.05), 0 8px 24px rgba(60, 30, 20, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { touch-action: manipulation; scroll-behavior: smooth; scroll-padding-top: 64px; }
+html, body { margin: 0; }
+body {
+  color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1000px 560px at 92% -6%, rgba(217, 70, 63, 0.16), transparent 62%),
+    radial-gradient(820px 480px at -10% 4%, rgba(242, 193, 78, 0.2), transparent 60%),
+    radial-gradient(900px 700px at 50% 110%, rgba(34, 160, 97, 0.08), transparent 60%),
+    var(--canvas);
+  min-height: 100dvh;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(246, 241, 236, 0.8); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); }
+.topbar .wrap { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.brand svg { width: 24px; height: 24px; }
+.topnav { display: flex; gap: 4px; }
+.topnav a { color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 8px; transition: background-color 150ms ease-out, color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .topnav a:hover { background: rgba(255, 255, 255, 0.8); color: var(--text); } }
+@media (max-width: 640px) { .topnav { display: none; } }
+
+/* Hero: a body you can tap */
+.hero { display: grid; gap: 28px; padding: 40px 16px 32px; }
+.hero h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; margin: 0; max-width: 14ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--blood); }
+.hero .lede { margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 36ch; }
+.hero .cta { margin-top: 22px; }
+.btn { appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 550; line-height: 1; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; background: var(--text); color: #fff; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 160ms var(--ease-out), background-color 150ms ease-out; }
+.btn svg { width: 15px; height: 15px; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: #3a3230; } }
+
+.stage-hero { position: relative; padding: 20px; border-radius: 22px; isolation: isolate; }
+.stage-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-image: radial-gradient(circle, rgba(60, 30, 20, 0.15) 1px, transparent 1.6px); background-size: 14px 14px; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); }
+.stage-hero .corner { position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-strong); }
+.stage-hero .tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 6px; }
+.stage-hero .tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 6px; }
+.stage-hero .bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 6px; }
+.stage-hero .br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 6px; }
+.body-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; }
+.body-map { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 320 / 340; }
+.body-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.body-map .flow { stroke-dasharray: 4 7; animation: dash 1.6s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -22; } }
+.beat { transform-box: fill-box; transform-origin: center; animation: beat 1.1s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.08); } 24% { transform: scale(1); } }
+.spot { position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), 0 4px 12px rgba(60, 30, 20, 0.12); color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; transition: transform 160ms var(--ease-out), box-shadow 150ms ease-out; }
+.spot i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--c); flex: none; }
+.spot i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--c); animation: ping 2s var(--ease-out) infinite; animation-delay: var(--d, 0s); pointer-events: none; }
+@keyframes ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
+.spot:active { transform: scale(0.97); }
+.spot:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .spot:hover { box-shadow: 0 0 0 1px var(--text), 0 6px 16px rgba(60, 30, 20, 0.16); } }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; padding: 72px 16px 56px; }
+  .hero h1 { font-size: 52px; }
+}
+
+/* Topics */
+.cats { display: flex; flex-direction: column; gap: 48px; padding: 24px 0 64px; }
+.cat h2 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 650; }
+.cat h2 span { color: var(--muted); font-weight: 500; }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 980px) {
+  .cats { flex-direction: row; flex-wrap: wrap; column-gap: 28px; row-gap: 48px; }
+  .grid { grid-template-columns: repeat(var(--n, 1), 340px); }
+  .cat { width: min-content; }
+  .cat h2 span { display: block; white-space: nowrap; }
+}
+.topic { display: flex; flex-direction: column; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; color: var(--text); text-decoration: none; transition: transform 200ms var(--ease-out), box-shadow 200ms ease-out; }
+.topic:active { transform: scale(0.99); }
+.topic:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .topic:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 4px rgba(60, 30, 20, 0.06), 0 14px 32px rgba(60, 30, 20, 0.1); } }
+.topic .art { background: var(--tint); height: 132px; display: grid; place-items: center; border-bottom: 1px solid var(--line); }
+.topic .art svg { height: 104px; width: auto; }
+.topic .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+.topic h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.topic p { margin: 0; color: var(--muted); }
+.topic .meta { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.topic .meta b { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.topic .meta svg { width: 14px; height: 14px; }
+
+.foot { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .body-map .flow, .beat, .spot i::after { animation: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3c9c3"/><circle cx="16" cy="16" r="10.5" fill="#d9463f"/><path d="M6.2 12.4A10.5 10.5 0 0 1 25.8 12.4C22 15 10 15 6.2 12.4Z" fill="#f2c14e"/><circle cx="12" cy="19" r="1.8" fill="#ffd08a"/><circle cx="19.5" cy="20.5" r="1.4" fill="#8be3b0"/></svg>
+      Sehat
+    </a>
+    <nav class="topnav" aria-label="Kategori" id="topnav"></nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Pahami cara kerja <em>tubuhmu</em> lewat animasi yang bisa diketuk</h1>
+      <p class="lede">Dari angka hasil cek sampai isi piring, tanpa istilah ribet</p>
+      <div class="cta"><a class="btn" href="#topik">Lihat topik <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a></div>
+    </div>
+    <div class="stage-hero">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="body-card">
+        <div class="body-map">
+          <svg viewBox="0 0 320 340" aria-hidden="true">
+            <defs>
+              <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dccf"/><stop offset="1" stop-color="#efcdbd"/></linearGradient>
+            </defs>
+            <circle cx="160" cy="44" r="28" fill="url(#skin)" stroke="#dcb3a3" stroke-width="1.5"/>
+            <path d="M146 70h28v14h-28Z" fill="url(#skin)"/>
+            <path d="M104 92C112 82 130 80 160 80S208 82 216 92L238 182C240 192 232 196 228 188L206 128L204 220C204 236 196 246 184 250L182 330H166L162 252H158L154 330H138L136 250C124 246 116 236 116 220L114 128L92 188C88 196 80 192 82 182Z" fill="url(#skin)" stroke="#dcb3a3" stroke-width="1.5" stroke-linejoin="round"/>
+            <path class="flow" d="M160 128C150 150 140 170 136 214C134 250 146 290 146 324" fill="none" stroke="#c8443b" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="flow" d="M166 128C182 160 192 180 186 214C182 250 172 290 174 324" fill="none" stroke="#c8443b" stroke-width="2.5" stroke-linecap="round" style="animation-delay:-.8s"/>
+            <path class="flow" d="M150 120C130 120 116 130 106 160" fill="none" stroke="#c8443b" stroke-width="2.5" stroke-linecap="round" style="animation-delay:-.4s"/>
+            <path d="M136 106C126 108 122 128 128 140C134 150 146 148 150 140M184 106C194 108 198 128 192 140C186 150 174 148 170 140" fill="#f3b9b0" opacity=".7"/>
+            <g class="beat"><path d="M160 118C156 112 148 112 146 118C143 126 150 134 160 140C170 134 177 126 174 118C172 112 164 112 160 118Z" fill="#d9463f" stroke="#a92a25" stroke-width="1.2"/></g>
+            <path d="M138 170C150 162 172 162 184 172C186 180 178 186 166 184C154 182 144 180 138 176Z" fill="#e9b78e" stroke="#c98f63" stroke-width="1"/>
+            <path d="M144 190C160 184 176 186 180 196C176 204 160 206 146 200Z" fill="#f0c9a6" opacity=".8"/>
+          </svg>
+          <a class="spot" href="/jantung/" style="left:76%; top:27%; --c:#d9463f">  <i></i>Jantung</a>
+          <a class="spot" href="/kolesterol/" style="left:24%; top:40%; --c:#e0a32a; --d:.4s"><i></i>Kolesterol</a>
+          <a class="spot" href="/gula-darah/" style="left:80%; top:50%; --c:#3a7bd5; --d:.8s"><i></i>Gula darah</a>
+          <a class="spot" href="/hipertensi/" style="left:22%; top:63%; --c:#8a4fc0; --d:1.2s"><i></i>Hipertensi</a>
+          <a class="spot" href="/gizi/" style="left:76%; top:76%; --c:#22a061; --d:1.6s"><i></i>Gizi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap cats" id="topik"></div>
+
+  <footer class="wrap foot">Angka perkiraan untuk belajar. Bukan pengganti dokter.</footer>
+</main>
+
+<script>
+const art = {
+  kolesterol: `<svg viewBox="0 0 200 110"><rect x="0" y="14" width="200" height="16" fill="#ecc3b4"/><rect x="0" y="30" width="200" height="10" fill="#c9705f"/><rect x="0" y="40" width="200" height="34" fill="#c8443b"/><rect x="0" y="74" width="200" height="10" fill="#c9705f"/><rect x="0" y="84" width="200" height="16" fill="#ecc3b4"/><path d="M50 40C70 40 78 64 100 64S130 40 150 40Z" fill="#f0c35a" stroke="#f7ddd5" stroke-width="2.5"/><ellipse cx="30" cy="58" rx="7" ry="4.5" fill="#9e2420"/><ellipse cx="170" cy="54" rx="7" ry="4.5" fill="#9e2420"/><circle cx="120" cy="68" r="3.4" fill="#e8a33d"/><circle cx="64" cy="66" r="2.6" fill="#4bb27a"/></svg>`,
+  'gula-darah': `<svg viewBox="0 0 200 110"><circle cx="128" cy="58" r="40" fill="#fbe3dc" stroke="#e7a99a" stroke-width="2"/><circle cx="146" cy="52" r="10" fill="#cfa3d8" opacity=".8"/><rect x="84" y="50" width="12" height="18" rx="3" fill="#7fb0e8" stroke="#3a6fb8"/><g fill="#f2c14e" stroke="#d6a21f"><path d="M30 40l8-5 8 5v9l-8 5-8-5Z"/><path d="M52 62l8-5 8 5v9l-8 5-8-5Z"/><path d="M26 74l8-5 8 5v9l-8 5-8-5Z"/></g><path d="M62 40h18M74 34l6 6-6 6" fill="none" stroke="#3a6fb8" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="40" r="6" fill="none" stroke="#3a6fb8" stroke-width="3"/></svg>`,
+  jantung: `<svg viewBox="0 0 200 110"><path d="M108 22C108 10 124 6 132 14" fill="none" stroke="#c9705f" stroke-width="8" stroke-linecap="round"/><path d="M100 28C90 14 66 14 58 30C48 50 62 74 100 100C138 74 152 50 142 30C134 14 110 14 100 28Z" fill="#d9463f" stroke="#a92a25" stroke-width="1.5"/><path d="M100 32V96M68 52H132" stroke="#a92a25" stroke-width="1.5" opacity=".6"/><path d="M20 60h22l6-14 8 28 6-14h22" fill="none" stroke="#a92a25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 60h12l6-14 8 28 6-14h20" fill="none" stroke="#a92a25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>`,
+  hipertensi: `<svg viewBox="0 0 200 110"><circle cx="100" cy="62" r="40" fill="#fff" stroke="#cdbfba" stroke-width="2"/><path d="M68 70A34 34 0 0 1 132 70" fill="none" stroke="#e9e3de" stroke-width="8"/><path d="M68 70A34 34 0 0 1 86 38" fill="none" stroke="#3fae6e" stroke-width="8"/><path d="M86 38A34 34 0 0 1 114 38" fill="none" stroke="#f0a83a" stroke-width="8"/><path d="M114 38A34 34 0 0 1 132 70" fill="none" stroke="#d64545" stroke-width="8"/><path d="M100 66L122 46" stroke="#1c1715" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="66" r="4.5" fill="#1c1715"/><text x="100" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1715" font-family="-apple-system, sans-serif">150/95</text></svg>`,
+  gizi: `<svg viewBox="0 0 200 110"><circle cx="100" cy="56" r="46" fill="#fff" stroke="#d9cfc8" stroke-width="2"/><circle cx="100" cy="56" r="38" fill="#fbf6f3"/><path d="M100 18A38 38 0 0 1 100 94Z" fill="#cfe8c4"/><path d="M100 56L100 18A38 38 0 0 0 64 46Z" fill="#f6e3b5"/><path d="M100 56L64 46A38 38 0 0 0 100 94Z" fill="#f2c7a6"/><circle cx="118" cy="40" r="7" fill="#4caf50"/><circle cx="128" cy="62" r="6" fill="#66bb6a"/><circle cx="114" cy="76" r="6" fill="#f2994a"/><circle cx="84" cy="36" r="5" fill="#f5f0e1" stroke="#e0d3b0"/><circle cx="80" cy="72" r="6" fill="#c9784a"/><path d="M160 20v70M154 20v18a6 6 0 0 0 12 0V20" fill="none" stroke="#bfb3ac" stroke-width="3" stroke-linecap="round"/></svg>`,
+};
+const cats = [
+  { id: 'angka', name: 'Angka hasil cek', sub: 'baca kertas lab', tint: '#fdf1e1', topics: [
+    { slug: 'kolesterol', title: 'Kolesterol', desc: 'LDL, HDL, plak, sampai serangan jantung', count: 7 },
+    { slug: 'gula-darah', title: 'Gula darah', desc: 'Insulin si kunci dan arti HbA1c', count: 5 },
+  ] },
+  { id: 'tubuh', name: 'Cara kerja tubuh', sub: 'organ yang bekerja tiap detik', tint: '#fbe8e6', topics: [
+    { slug: 'jantung', title: 'Jantung dan peredaran darah', desc: 'Empat ruang, dua jalur, katup satu arah', count: 5 },
+  ] },
+  { id: 'penyakit', name: 'Penyakit umum', sub: 'yang sering datang diam-diam', tint: '#efe8f7', topics: [
+    { slug: 'hipertensi', title: 'Hipertensi', desc: 'Arti 120/80 dan kenapa garam berbahaya', count: 5 },
+  ] },
+  { id: 'gizi', name: 'Makanan dan gizi', sub: 'isi piring sehari-hari', tint: '#e9f6ee', topics: [
+    { slug: 'gizi', title: 'Isi Piringku', desc: 'Porsi pas dan batas gula, garam, lemak', count: 5 },
+  ] },
+];
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+document.getElementById('topik').innerHTML = cats.map((c) => `
+  <section class="cat" id="${c.id}" style="--n:${c.topics.length}">
+    <h2>${c.name} <span>${c.sub}</span></h2>
+    <div class="grid">${c.topics.map((t) => `
+      <a class="topic" href="/${t.slug}/" style="--tint:${c.tint}">
+        <div class="art">${art[t.slug]}</div>
+        <div class="body"><h3>${t.title}</h3><p>${t.desc}</p><div class="meta"><span>${t.count} animasi</span><b>Buka ${arrow}</b></div></div>
+      </a>`).join('')}
+    </div>
+  </section>`).join('');
+document.getElementById('topnav').innerHTML = cats.map((c) => `<a href="#${c.id}">${c.name}</a>`).join('');
+</script>
+</body>
+</html>

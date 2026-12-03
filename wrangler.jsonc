@@ -1,0 +1,10 @@
+{
+  "name": "paham-kolesterol",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-25",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "sehat.zakiego.com", "custom_domain": true },
+    { "pattern": "kolesterol.zakiego.com", "custom_domain": true }
+  ]
+}
