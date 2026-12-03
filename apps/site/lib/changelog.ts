@@ -1,6 +1,6 @@
-// Parses and checks the docs changelog, the one changelog. CI runs the check
-// through `node scripts/release.ts check`, and the same script uses this code
-// to cut a release, so this file imports nothing.
+// Parses and checks the docs changelog, the one changelog. The site test
+// (changelog.test.ts) runs the check on every test run, and scripts/release.ts
+// uses the same code to cut a release, so this file imports nothing.
 //
 // Shape it expects:
 //   ## Unreleased                 always first, "Nothing yet." when empty
@@ -185,9 +185,9 @@ export function checkChangelog(src: string, version: string): string[] {
   const latest = releases[0]
   if (!latest) {
     if (version !== NO_RELEASE)
-      problems.push(`package.json says ${version} but the changelog has no release. Release through the release PR (\`node scripts/release.ts open\`), never bump by hand.`)
+      problems.push(`package.json says ${version} but the changelog has no release. Release through the release PR (\`pnpm release open\`), never bump by hand.`)
   } else if (latest.version !== version)
-    problems.push(`package.json says ${version} but the newest changelog release is ${latest.version}. Release through the release PR (\`node scripts/release.ts open\`), never bump by hand.`)
+    problems.push(`package.json says ${version} but the newest changelog release is ${latest.version}. Release through the release PR (\`pnpm release open\`), never bump by hand.`)
   return problems
 }
 

@@ -1,14 +1,14 @@
 // Release helper. Runs on plain Node 24 (type stripping), no dependencies.
 //
-//   node scripts/release.ts suggest                   which bump Unreleased calls for, and the next version
-//   node scripts/release.ts open <patch|minor|major|X.Y.Z> [--date YYYY-MM-DD]
-//                                                     on a clean checkout of origin/main: cut the release on
-//                                                     release/vX.Y.Z, commit and push it (the PR comes next)
-//   node scripts/release.ts tag-merged                tag the commits on origin/main that set each untagged
-//                                                     version and push the tags (no-op when it's tagged)
-//   node scripts/release.ts check                     changelog and package.json agree
-//   node scripts/release.ts notes [X.Y.Z]             print a release's notes (default: current)
-//   node scripts/release.ts prepare <bump> [--date]   only bump and move Unreleased, no git
+//   pnpm release suggest                   which bump Unreleased calls for, and the next version
+//   pnpm release open <patch|minor|major|X.Y.Z> [--date YYYY-MM-DD]
+//                                          on a clean checkout of origin/main: cut the release on
+//                                          release/vX.Y.Z, commit and push it (the PR comes next)
+//   pnpm release tag-merged                tag the commits on origin/main that set each untagged
+//                                          version and push the tags (no-op when it's tagged)
+//   pnpm release check                     changelog and package.json agree
+//   pnpm release notes [X.Y.Z]             print a release's notes (default: current)
+//   pnpm release prepare <bump> [--date]   only bump and move Unreleased, no git
 //
 // Merging the release PR is the owner's yes. The workflow lives in
 // .agents/skills/sehat-release/SKILL.md.
@@ -206,5 +206,5 @@ switch (cmd) {
     notes(rest[0] ?? currentVersion())
     break
   default:
-    fail("usage: node scripts/release.ts <suggest|open|tag-merged|check|notes|prepare>")
+    fail("usage: pnpm release <suggest|open|tag-merged|check|notes|prepare>")
 }
