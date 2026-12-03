@@ -1,0 +1,9 @@
+{
+  "title": "Sehat",
+  "pages": [
+    "---Start---", "index", "quickstart", "deployment",
+    "---Guides---", "topics", "add-a-topic",
+    "---Reference---", "numbers",
+    "---Project---", "changelog"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sehat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "scripts": {
+    "preview": "python3 -m http.server 4731 --bind 127.0.0.1 --directory dist",
+    "dev:site": "pnpm --filter @sehat/site dev",
+    "build": "pnpm --filter @sehat/site build && node scripts/merge-site.mjs",
+    "build:site": "pnpm --filter @sehat/site build",
+    "typecheck": "pnpm --filter @sehat/site typecheck",
+    "test": "pnpm --filter @sehat/site test",
+    "deploy": "pnpm run build && wrangler deploy",
+    "release": "node scripts/release.ts",
+    "check:style": "bash scripts/check-style.sh"
+  }
+}

@@ -1,0 +1,32 @@
+---
+title: Deployment
+description: Build dist/ and deploy it as a Cloudflare Worker with static assets, on your own account and domain.
+---
+
+```bash
+pnpm install
+pnpm build
+npx wrangler deploy
+```
+
+`pnpm build` writes `dist/`: everything in `site/` plus the docs export. `wrangler deploy` uploads it as the Worker's static assets. `pnpm run deploy` runs both steps.
+
+## Your own domain
+
+`wrangler.jsonc` routes two custom domains to the Worker. Change them to yours:
+
+```jsonc
+"routes": [
+  { "pattern": "sehat.example.com", "custom_domain": true }
+]
+```
+
+The domain's zone has to be on the same Cloudflare account. Wrangler creates the DNS record and the certificate on the first deploy.
+
+## What the Worker does
+
+`src/worker.js` serves `dist/` through the `ASSETS` binding. It runs first on every request (`run_worker_first`) for one reason: the first version of the site lived at `kolesterol.zakiego.com`, and the Worker sends that host to `/kolesterol/` with a 301. Drop that branch and that route if you deploy your own copy.
+
+## Before you deploy
+
+Every page has to pass the phone width check at 320, 360, 375, 390 and 430 pixels: no sideways scroll, and no zoom on a quick double tap. A page that's wider than the screen makes iOS zoom the whole page out. [Topics](/docs/topics) has the rules that keep a page inside the screen.

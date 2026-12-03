@@ -1,0 +1,43 @@
+---
+title: Quick start
+description: Run the hub and every topic on your machine with one command, then build the docs next to it.
+---
+
+```bash
+git clone https://github.com/zakiego/sehat.git
+cd sehat
+python3 -m http.server 4731 --bind 127.0.0.1 --directory site
+```
+
+Open `http://127.0.0.1:4731`. That's the hub, and every topic works from it. The pages need no install and no build, because each one is a single HTML file that loads its components from `site/vendor/ui-sdk/`.
+
+## The docs
+
+The docs are a Next.js and Fumadocs app in `apps/site`. They need Node 24 and pnpm:
+
+```bash
+pnpm install
+pnpm dev:site
+```
+
+Open `http://localhost:4830/docs`.
+
+## The whole site
+
+`pnpm build` builds the docs and puts them next to `site/` in `dist/`, which is exactly what the Worker serves:
+
+```bash
+pnpm build
+pnpm preview
+```
+
+Open `http://127.0.0.1:4731` again. Now `/docs`, `/llms.txt` and `/sitemap.xml` work too.
+
+## Checks
+
+```bash
+pnpm typecheck
+pnpm test
+bash scripts/check-style.sh
+node scripts/release.ts check
+```
