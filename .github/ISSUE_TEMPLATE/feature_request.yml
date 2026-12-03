@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a topic, a lesson, or something Sehat should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to understand
+      description: The question or the situation, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like Sehat to show
+      description: The topic or lesson, and what the animation would let you tap or slide.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Where you learn it today instead

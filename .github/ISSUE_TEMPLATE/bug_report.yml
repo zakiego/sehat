@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in Sehat doesn't work or shows a wrong number.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Don't open an issue. See SECURITY.md for how to report it privately.
+        Don't paste your own lab results or other health details below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. For a wrong number, link the source that says otherwise.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The page, the lesson, and what you tapped or slid.
+      placeholder: |
+        1. Open /kolesterol/ on a phone
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "The release from the changelog, the commit SHA, or the date you saw it on sehat.zakiego.com."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Kolesterol
+        - Gula darah
+        - Jantung
+        - Hipertensi
+        - Gizi
+        - Hub
+        - Docs or site
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Browser console lines around the problem, and your browser and phone or computer.
+      render: text
